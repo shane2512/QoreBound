@@ -21,8 +21,10 @@ export interface PolicyFields {
   agentIdentity: Hex;
   /** Allowed recipient: the only transfer target the policy permits. */
   recipient: Hex;
-  /** Allowed asset: token contract address, or `0x0000…0000` for native QOR. */
+  /** Allowed ERC-20 asset. */
   asset: Hex;
+  /** Allowed execution target. Phase 3 requires it to be the asset address. */
+  target: Hex;
   /** Maximum per-transaction amount, base units, decimal string. */
   maxAmount: string;
   /** Optional total budget for the policy lifetime, base units; null = unbounded. */
@@ -35,4 +37,6 @@ export interface PolicyFields {
   executionLimit: number;
   /** Required authentication mode. Only `pq-required` exists. */
   authMode: AuthMode;
+  /** Owner-approved ciphertext commitment for this policy. */
+  requestCommitment: Hex;
 }

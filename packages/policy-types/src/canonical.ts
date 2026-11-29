@@ -1,6 +1,4 @@
 import { shake256 } from "@noble/hashes/sha3.js";
-import type { IntentFields } from "./intent.js";
-import type { PolicyFields } from "./policy.js";
 import type { ReceiptFields } from "./receipt.js";
 import type { Hex } from "./policy.js";
 
@@ -21,8 +19,6 @@ import type { Hex } from "./policy.js";
 /** Domain-separation prefix shared by every Bound hash. */
 export const HASH_DOMAIN = "bound-v1";
 /** Current canonical-serialization version labels. */
-export const POLICY_HASH_LABEL = "policy";
-export const INTENT_HASH_LABEL = "intent";
 export const RECEIPT_HASH_LABEL = "receipt";
 export const REQUEST_COMMITMENT_LABEL = "request-commitment";
 export const ENVELOPE_AAD_LABEL = "envelope-aad";
@@ -73,17 +69,7 @@ export function boundHash(label: string, value: JsonValue): Hex {
   return boundHashBytes(label, canonicalBytes(value));
 }
 
-/** The policy hash: commits to every authority-relevant policy field. */
-export function policyHash(policy: PolicyFields): Hex {
-  return boundHash(POLICY_HASH_LABEL, policy as unknown as JsonValue);
-}
-
-/** The intent hash: the canonical commitment the agent signs and the kernel checks. */
-export function intentHash(intent: IntentFields): Hex {
-  return boundHash(INTENT_HASH_LABEL, intent as unknown as JsonValue);
-}
-
-/** The receipt hash: anchored on-chain by the ReceiptRegistry. */
+/** Off-chain export hash, including the transaction ID and verifier version. */
 export function receiptHash(receipt: ReceiptFields): Hex {
   return boundHash(RECEIPT_HASH_LABEL, receipt as unknown as JsonValue);
 }

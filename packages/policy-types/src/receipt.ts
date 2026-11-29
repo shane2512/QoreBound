@@ -4,7 +4,7 @@ import type { IntentOutcome, RejectionCode } from "./rejection-codes.js";
 /**
  * A receipt for every evaluated intent, successful or rejected
  * (docs/spec/CRYPTO_POLICY.md §6). Never contains document plaintext.
- * `receiptHash` is anchored on-chain by the ReceiptRegistry.
+ * The verifier binds this exported receipt to the on-chain receipt anchor.
  */
 export interface ReceiptFields {
   /** Receipt schema version. */
@@ -23,7 +23,7 @@ export interface ReceiptFields {
   /** Stable rejection code when `outcome === "REJECTED"`; null when executed. */
   reasonCode: RejectionCode | null;
   /** The intent nonce this receipt closes. */
-  nonce: string;
+  nonce: Hex;
   /** Block reference of the anchoring transaction. */
   blockRef: { height: number; timestamp: number };
   /** Agent identity recorded at evaluation time. */

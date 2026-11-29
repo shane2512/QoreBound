@@ -7,6 +7,8 @@ import type { Hex } from "./policy.js";
  * kernel is the only authority that accepts or rejects it.
  */
 export interface IntentFields {
+  /** Address of the kernel that may execute this intent. */
+  kernelAddress: Hex;
   /** Intent schema version. */
   version: number;
   /** Cosmos chain id, e.g. `qorechain-diana`. Bound into the signed message. */
@@ -25,10 +27,12 @@ export interface IntentFields {
   recipient: Hex;
   /** Asset address (must equal the policy's). */
   asset: Hex;
+  /** Execution target (must equal the policy's target). */
+  target: Hex;
   /** Amount, base units, decimal string. */
   amount: string;
-  /** Unique intent nonce (opaque string, used once; kernel tracks usage). */
-  nonce: string;
+  /** Unique 32-byte intent nonce (used once; kernel tracks usage). */
+  nonce: Hex;
   /** Unix seconds: intent not valid before. */
   validAfter: number;
   /** Unix seconds: intent not valid after (INTENT_EXPIRED). */
