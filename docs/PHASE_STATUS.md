@@ -48,3 +48,32 @@ Evidence:
 Open blockers: none.
 Next phase: Phase 2 — QoreChain connection.
 ```
+
+```text
+Phase: Phase 2 — QoreChain connection
+Status: INCOMPLETE (one exit item pending a user-only step)
+Evidence:
+- packages/chain-client: connectChain() asserts BOTH lanes (EVM 9800 via
+  eth_chainId, Cosmos qorechain-diana via node_info) and throws
+  WrongNetworkError with the actual ids on any mismatch — wrong-network
+  detection is unit-tested offline against a local fake server.
+- assertRequiredFeatures() refuses to run unless pqc-sign-bytes-v2,
+  evm-pqc-authorisation-window, pqc-kem-registry and
+  abstractaccount-spending-policy are enabled on chain (fail closed).
+- Write path implemented per official SDK patterns: registerPqKey()
+  (MsgRegisterPQCKeyV2 + proof of possession, the one classical-signed
+  bootstrap message; refuses to double-register), sendNativeQor() and
+  broadcastNative() (hybrid EthNativeSigner path over StargateClient).
+- LIVE read-only integration tests pass against the real testnet
+  (pnpm test:live): both lanes verified, recent height, required protocol
+  features enabled, PQ key registry route answers honestly for an
+  unregistered probe account (tests/integration/chain-connection.test.ts).
+- pnpm tx:connect (scripts/phase2-connect-tx.ts): funded path that
+  registers the key if needed, sends a real hybrid-signed transfer, waits
+  for confirmation, verifies the pqc_hybrid_verify event and prints the
+  explorer link. Awaiting faucet funds to produce the transaction evidence.
+- Offline suite still green: 29 tests, typecheck, lint, format clean.
+Open blockers: faucet requires interactive sign-in (dashboard.qorechain.io/faucet,
+100 QOR / 24 h) — only the operator can fund the account; the confirmed
+transaction hash cannot be produced without it. Recorded in BLOCKERS.md.
+Next phase: Phase 3 — Policy kernel (code proceeds; tx evidence lands when funded).
