@@ -1,0 +1,25 @@
+# Secrets and keys — never commit
+.env
+.env.*
+!.env.example
+.keys/
+*.key
+*.pem
+**/owner.env
+**/agent.env
+secrets/
+
+# Dependencies / builds
+node_modules/
+dist/
+out/
+cache/
+coverage/
+*.tsbuildinfo
+
+# Foundry
+broadcast/
+
+# Logs and scratch
+*.log
+.DS_Store
