@@ -9,17 +9,15 @@ import {
   connectChain,
   fetchCosmosChainId,
   fetchEvmChainId,
-  probeAccount,
   readPqKeyStatus,
 } from "../../packages/chain-client/src/index.js";
 import { TESTNET_ENDPOINTS } from "../../packages/config/src/index.js";
 
 let state: Awaited<ReturnType<typeof connectChain>>;
-let probe: Awaited<ReturnType<typeof probeAccount>>;
+const PROBE_ADDRESS = "qor1fsw9v3p6hlnd6v77x8d27znwj2wmcjt3mn8938";
 
 beforeAll(async () => {
   state = await connectChain(TESTNET_ENDPOINTS);
-  probe = await probeAccount();
 }, 30000);
 
 describe("live Diana testnet (read-only)", () => {
@@ -44,9 +42,7 @@ describe("live Diana testnet (read-only)", () => {
   }, 30000);
 
   it("serves the PQ key registry route (unregistered address answers found:false)", async () => {
-    const status = await readPqKeyStatus(TESTNET_ENDPOINTS.rest, probe.cosmos);
-    // The probe account is derived from a dedicated public test mnemonic that
-    // is never funded and never registered; the route must answer honestly.
+    const status = await readPqKeyStatus(TESTNET_ENDPOINTS.rest, PROBE_ADDRESS);
     expect(status.registered).toBe(false);
   }, 30000);
 });

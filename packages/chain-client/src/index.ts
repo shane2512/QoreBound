@@ -207,8 +207,6 @@ export interface TransferResult {
   txHash: string;
   code: number;
   rawLog: string | undefined;
-  /** True when the committed tx carried a verified ML-DSA-87 hybrid layer. */
-  hybridVerified: boolean;
 }
 
 /** Read account_number/sequence for a unified account (404 = account unseen). */
@@ -271,7 +269,6 @@ export async function broadcastNative(opts: {
       txHash: res.transactionHash,
       code: res.code,
       rawLog: res.rawLog,
-      hybridVerified: res.code === 0 && mode === "hybrid",
     };
   } finally {
     transport.disconnect();
@@ -349,17 +346,4 @@ export async function registerPqKey(opts: {
 /** Explorer transaction URL (explorer config is app-supplied per SDK presets). */
 export function explorerTxUrl(explorerBase: string, txHash: string): string {
   return `${explorerBase.replace(/\/+$/, "")}/tx/${txHash}`;
-}
-
-/**
- * Dedicated PUBLIC test mnemonic used only for read-only probes (an address
- * that is guaranteed never to have a registered PQ key). Never funded, never
- * used for signing anything. Listed in the repo on purpose.
- */
-export const TEST_PROBE_MNEMONIC =
-  "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
-
-/** The read-only probe account derived from TEST_PROBE_MNEMONIC. */
-export function probeAccount(): Promise<UnifiedAccount> {
-  return deriveUnifiedAccount(TEST_PROBE_MNEMONIC, 9);
 }

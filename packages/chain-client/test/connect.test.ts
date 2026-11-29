@@ -1,6 +1,4 @@
-import { describe, expect, it } from "vitest";
-import type { AddressInfo } from "node:net";
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   connectChain,
   fetchEvmChainId,
@@ -9,29 +7,15 @@ import {
 } from "../src/index.js";
 
 /**
- * Offline tests: the network-assertion logic is exercised against a local
- * fake HTTP server so the wrong-network detection never depends on the
- * live chain being up. Live read-only tests are in tests/integration.
+ * Offline tests use HTTP response fixtures at the fetch boundary. The real
+ * chain is exercised by the read-only tests in tests/integration.
  */
-
-type Handler = (req: IncomingMessage, res: ServerResponse) => void;
-
-async function withServer(handler: Handler, fn: (base: string) => Promise<void>): Promise<void> {
-  const server: Server = createServer(handler);
-  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
-  const port = (server.address() as AddressInfo).port;
-  try {
-    await fn(`http://127.0.0.1:${port}`);
-  } finally {
-    await new Promise<void>((r) => server.close(() => r()));
-  }
-}
-
-function json(res: ServerResponse, body: unknown): void {
-  res.setHeader("Content-Type", "application/json");
-  res.statusCode = 200;
-  res.end(JSON.stringify(body));
-}
+const ENDPOINTS = {
+  rest: "https://rest.example",
+  rpc: "https://rpc.example",
+  evmRpc: "https://evm.example",
+};
+afterEach(() => vi.unstubAllGlobals());
 
 const restRoutes: Record<string, unknown> = {
   "/cosmos/base/tendermint/v1beta1/node_info": {
@@ -53,45 +37,42 @@ const restRoutes: Record<string, unknown> = {
 const EVM_OK = { jsonrpc: "2.0", id: 1, result: "0x2648" }; // 9800
 const EVM_WRONG = { jsonrpc: "2.0", id: 1, result: "0x1" }; // 1 (Ethereum)
 
-function bothLanes(evmBody: unknown, rest: Record<string, unknown> = restRoutes): Handler {
-  return (req, res) => {
-    if (req.method === "POST") {
-      json(res, evmBody);
-      return;
+function stubLanes(evmBody: unknown, rest: Record<string, unknown> = restRoutes) {
+  const transport = vi.fn(async (url: string, init?: RequestInit) => {
+    if (url === ENDPOINTS.evmRpc && init?.method === "POST") {
+      expect(JSON.parse(String(init.body))).toEqual({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "eth_chainId",
+        params: [],
+      });
+      return Response.json(evmBody);
     }
-    const url = req.url ?? "";
-    for (const [path, body] of Object.entries(rest)) {
-      if (url.startsWith(path)) {
-        json(res, body);
-        return;
-      }
+    const route = new URL(url);
+    if (route.origin === ENDPOINTS.rest && route.pathname in rest) {
+      return Response.json(rest[route.pathname]);
     }
-    res.statusCode = 404;
-    res.end(JSON.stringify({ error: "not found" }));
-  };
+    return Response.json({ error: "not found" }, { status: 404 });
+  });
+  vi.stubGlobal("fetch", transport);
 }
 
-describe("connectChain (offline, injected server)", () => {
+describe("connectChain (offline, HTTP fixtures)", () => {
   it("accepts the supported Diana testnet on both lanes", async () => {
-    await withServer(bothLanes(EVM_OK), async (base) => {
-      const state = await connectChain({ rest: base, rpc: base, evmRpc: base });
-      expect(state.evmChainId).toBe(9800);
-      expect(state.cosmosChainId).toBe("qorechain-diana");
-      expect(state.latestHeight).toBe(10967000n);
-      expect(state.pqKeyRegistryLive).toBe(true);
-    });
-  }, 15000);
+    stubLanes(EVM_OK);
+    const state = await connectChain(ENDPOINTS);
+    expect(state.evmChainId).toBe(9800);
+    expect(state.cosmosChainId).toBe("qorechain-diana");
+    expect(state.latestHeight).toBe(10967000n);
+    expect(state.pqKeyRegistryLive).toBe(true);
+  });
 
   it("refuses a wrong EVM chain id (fail closed)", async () => {
-    await withServer(bothLanes(EVM_WRONG), async (base) => {
-      await expect(connectChain({ rest: base, rpc: base, evmRpc: base })).rejects.toBeInstanceOf(
-        WrongNetworkError,
-      );
-      await expect(connectChain({ rest: base, rpc: base, evmRpc: base })).rejects.toThrow(
-        /chain id 1 /,
-      );
-    });
-  }, 15000);
+    stubLanes(EVM_WRONG);
+    const result = connectChain(ENDPOINTS);
+    await expect(result).rejects.toBeInstanceOf(WrongNetworkError);
+    await expect(result).rejects.toThrow(/chain id 1 /);
+  });
 
   it("refuses a wrong Cosmos chain id", async () => {
     const wrongRest = {
@@ -100,43 +81,27 @@ describe("connectChain (offline, injected server)", () => {
         default_node_info: { network: "some-other-chain", chain_id: "some-other-chain" },
       },
     };
-    await withServer(bothLanes(EVM_OK, wrongRest), async (base) => {
-      await expect(connectChain({ rest: base, rpc: base, evmRpc: base })).rejects.toThrow(
-        /some-other-chain/,
-      );
-    });
-  }, 15000);
+    stubLanes(EVM_OK, wrongRest);
+    await expect(connectChain(ENDPOINTS)).rejects.toThrow(/some-other-chain/);
+  });
 
   it("reports the actual ids in WrongNetworkError for diagnostics", async () => {
-    await withServer(bothLanes(EVM_WRONG), async (base) => {
-      try {
-        await connectChain({ rest: base, rpc: base, evmRpc: base });
-        expect.unreachable();
-      } catch (e) {
-        const err = e as WrongNetworkError;
-        expect(err.actualEvmChainId).toBe(1);
-        expect(err.actualCosmosChainId).toBeNull();
-      }
+    stubLanes(EVM_WRONG);
+    await expect(connectChain(ENDPOINTS)).rejects.toMatchObject({
+      actualEvmChainId: 1,
+      actualCosmosChainId: null,
     });
-  }, 15000);
+  });
 });
 
 describe("fetchers (offline)", () => {
   it("fetchEvmChainId decodes hex results", async () => {
-    await withServer(
-      (_req, res) => json(res, EVM_OK),
-      async (base) => {
-        expect(await fetchEvmChainId(base)).toBe(9800);
-      },
-    );
-  }, 15000);
+    stubLanes(EVM_OK);
+    expect(await fetchEvmChainId(ENDPOINTS.evmRpc)).toBe(9800);
+  });
 
   it("fetchCosmosChainId reads node_info.network", async () => {
-    await withServer(
-      (req, res) => json(res, restRoutes["/cosmos/base/tendermint/v1beta1/node_info"] as unknown),
-      async (base) => {
-        expect(await fetchCosmosChainId(base)).toBe("qorechain-diana");
-      },
-    );
-  }, 15000);
+    stubLanes(EVM_OK);
+    expect(await fetchCosmosChainId(ENDPOINTS.rest)).toBe("qorechain-diana");
+  });
 });
