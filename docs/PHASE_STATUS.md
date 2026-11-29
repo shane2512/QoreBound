@@ -22,3 +22,29 @@ Evidence:
 Open blockers: none (2 tracking items in BLOCKERS.md, neither blocking).
 Next phase: Phase 1 — Repository foundation.
 ```
+
+```text
+Phase: Phase 1 — Repository foundation
+Status: COMPLETE
+Evidence:
+- pnpm workspace (pnpm@11.25.0, Node >=20.16) with packages/config,
+  packages/policy-types and placeholder trees per docs/spec/IMPLEMENTATION_PLAN.md
+  (apps/, contracts/, tests/, deployments/, scripts/).
+- TypeScript strict (tsconfig.base.json: noUncheckedIndexedAccess,
+  exactOptionalPropertyTypes, verbatimModuleSyntax), ESLint 9 flat config +
+  typescript-eslint, Prettier; `pnpm verify` = typecheck + lint + unit tests;
+  CI workflow (.github/workflows/ci.yml) runs the same pipeline.
+- Shared types committed: PolicyFields, IntentFields, ReceiptFields,
+  REJECTION_CODES (the 11 stable codes from ONCHAIN_SPEC), canonical JSON
+  serialization and domain-separated SHAKE-256 hashing (bound-v1|label|...),
+  policyHash/intentHash/receiptHash/requestCommitment/envelopeAad.
+- Environment validation (@bound/config): fails with a ConfigError listing every
+  missing/invalid variable; rejects any network other than testnet; requires a
+  QRC1 recovery code with a raw private key; documents official endpoints.
+- 23 unit tests pass (pnpm test), typecheck and lint clean, Prettier clean.
+  Fresh clone installs (pnpm install + pnpm verify verified locally).
+- README contains setup instructions and command table. No secrets committed
+  (.gitignore covers .env, .keys/, key files).
+Open blockers: none.
+Next phase: Phase 2 — QoreChain connection.
+```

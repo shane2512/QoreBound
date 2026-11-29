@@ -8,7 +8,7 @@
    (git-ignored). `.env.example` contains placeholders only.
 3. **Never logged.** Runtime code must never print or log mnemonic words, private keys,
    seed material, decrypted invoice plaintext or full secret key bytes. Key-derived
-   *public* identifiers (addresses, pubkey hex prefixes) may be logged.
+   _public_ identifiers (addresses, pubkey hex prefixes) may be logged.
 4. **Fresh account for the attack drill.** The Phase 8 classical-key-compromise drill
    uses a dedicated disposable account funded only for the drill; its classical key is
    deliberately exposed to the attacker role and then retired.

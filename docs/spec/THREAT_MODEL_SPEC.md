@@ -88,16 +88,16 @@ Expected result: the UI derives final state from chain data and the independent 
 
 ## Attack test matrix
 
-| Attack | Expected result | Evidence |
-|---|---|---|
-| Wrong recipient | Revert or rejected receipt | Transaction/revert log |
-| Amount above limit | Revert or rejected receipt | Transaction/revert log |
-| Wrong token | Revert or rejected receipt | Transaction/revert log |
-| Expired intent | Revert or rejected receipt | Timestamp test |
-| Replayed nonce | Revert or rejected receipt | Nonce state |
-| Altered policy hash | Signature/policy failure | Verifier output |
-| Classical key only | Post-quantum authorization failure | Q-Day drill log |
-| Backend reads ciphertext | No plaintext available | Network/log inspection |
+| Attack                   | Expected result                    | Evidence               |
+| ------------------------ | ---------------------------------- | ---------------------- |
+| Wrong recipient          | Revert or rejected receipt         | Transaction/revert log |
+| Amount above limit       | Revert or rejected receipt         | Transaction/revert log |
+| Wrong token              | Revert or rejected receipt         | Transaction/revert log |
+| Expired intent           | Revert or rejected receipt         | Timestamp test         |
+| Replayed nonce           | Revert or rejected receipt         | Nonce state            |
+| Altered policy hash      | Signature/policy failure           | Verifier output        |
+| Classical key only       | Post-quantum authorization failure | Q-Day drill log        |
+| Backend reads ciphertext | No plaintext available             | Network/log inspection |
 
 ## Security communication
 

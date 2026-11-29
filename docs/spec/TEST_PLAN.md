@@ -90,15 +90,15 @@ It must:
 
 Create a final `EVIDENCE.md` mapping:
 
-| Claim | Source | Verification |
-|---|---|---|
-| Client-side encryption | crypto adapter + browser test | ciphertext inspection |
-| Post-quantum authorization | QoreChain SDK call | signed testnet transaction |
-| Amount limit | policy contract | over-limit rejection |
-| Recipient limit | policy contract | wrong-recipient rejection |
-| Replay protection | nonce state | replay rejection |
-| Classical-key resistance | attack simulator | Q-Day drill trace |
-| Receipt integrity | verifier | valid receipt output |
+| Claim                      | Source                        | Verification               |
+| -------------------------- | ----------------------------- | -------------------------- |
+| Client-side encryption     | crypto adapter + browser test | ciphertext inspection      |
+| Post-quantum authorization | QoreChain SDK call            | signed testnet transaction |
+| Amount limit               | policy contract               | over-limit rejection       |
+| Recipient limit            | policy contract               | wrong-recipient rejection  |
+| Replay protection          | nonce state                   | replay rejection           |
+| Classical-key resistance   | attack simulator              | Q-Day drill trace          |
+| Receipt integrity          | verifier                      | valid receipt output       |
 
 ## Failure policy
 
