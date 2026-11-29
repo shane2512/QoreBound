@@ -5,7 +5,21 @@ closed when the evidence exists in the repo or on testnet.
 
 ## Open
 
-None blocking Phase 0. Two tracking items below are scoped as work, not blockers.
+### B-1 — Phase 2 confirmed transaction awaits faucet funding (operator step)
+
+The faucet (https://dashboard.qorechain.io/faucet) requires an interactive sign-in and
+cannot be claimed headlessly. A fresh disposable testnet owner account was generated with
+`pnpm account:init` (mnemonic in the git-ignored `.env`, never printed):
+
+- cosmos: `qor1925c5s4w4pjvdmfqk2mg9vg434aqfsu4sumur7`
+- evm: `0x2aA98a42aea864c6Ed20b2b682b1158d7A04c395`
+
+Everything else for Phase 2 is implemented and live-tested read-only. The exit evidence
+(one confirmed hybrid-signed transaction + explorer link) is produced by `pnpm tx:connect`
+as soon as the address holds testnet QOR. Phase 3+ contract work proceeds in parallel
+because it needs no funds.
+
+None of the following block the security model; they are scoped as work.
 
 ## Tracking items
 

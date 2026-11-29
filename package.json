@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
+  "type": "module",
   "packageManager": "pnpm@11.25.0",
   "engines": {
     "node": ">=20.16"
@@ -17,7 +18,8 @@
     "test:watch": "vitest",
     "test:live": "vitest run --config vitest.live.config.ts",
     "verify": "pnpm typecheck && pnpm lint && pnpm test",
-    "tx:connect": "tsx scripts/phase2-connect-tx.ts"
+    "tx:connect": "tsx scripts/phase2-connect-tx.ts",
+    "account:init": "tsx scripts/account-init.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
