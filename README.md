@@ -61,13 +61,13 @@ docs/SDK_AVAILABILITY.md  verified QoreChain facts: endpoints, versions, APIs
 
 ## Commands
 
-| Command | Purpose |
-|---|---|
-| `pnpm install` | install dependencies |
-| `pnpm verify` | typecheck + lint + unit tests (the reproducible core check) |
-| `pnpm test` | unit tests only |
-| `pnpm typecheck` | TypeScript strict across all workspaces |
-| `pnpm lint` / `pnpm format` | ESLint / Prettier |
+| Command                     | Purpose                                                     |
+| --------------------------- | ----------------------------------------------------------- |
+| `pnpm install`              | install dependencies                                        |
+| `pnpm verify`               | typecheck + lint + unit tests (the reproducible core check) |
+| `pnpm test`                 | unit tests only                                             |
+| `pnpm typecheck`            | TypeScript strict across all workspaces                     |
+| `pnpm lint` / `pnpm format` | ESLint / Prettier                                           |
 
 CI runs the same pipeline on every push/PR (`.github/workflows/ci.yml`).
 
