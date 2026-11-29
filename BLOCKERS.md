@@ -5,34 +5,35 @@ closed when the evidence exists in the repo or on testnet.
 
 ## Open
 
-### B-1 — Phase 2 confirmed transaction awaits faucet funding (operator step)
+### B-2 - Current runner cannot rerun all connection checks
 
-The faucet (https://dashboard.qorechain.io/faucet) requires an interactive sign-in and
-cannot be claimed headlessly. A fresh disposable testnet owner account was generated with
-`pnpm account:init` (mnemonic in the git-ignored `.env`, never printed):
-
-- cosmos: `qor1925c5s4w4pjvdmfqk2mg9vg434aqfsu4sumur7`
-- evm: `0x2aA98a42aea864c6Ed20b2b682b1158d7A04c395`
-
-Everything else for Phase 2 is implemented and live-tested read-only. The exit evidence
-(one confirmed hybrid-signed transaction + explorer link) is produced by `pnpm tx:connect`
-as soon as the address holds testnet QOR. Phase 3+ contract work proceeds in parallel
-because it needs no funds.
-
-None of the following block the security model; they are scoped as work.
+The offline network tests now use HTTP response fixtures without opening sockets.
+`pnpm test:live` still stopped in setup when Node could not resolve
+`api-testnet.qore.host` (`ENOTFOUND`). The operator's PowerShell reached Diana
+and confirmed the Phase 2 transaction, Phase 3 payment and Phase 6 agent payment.
+Both official Diana REST hosts still return `ENOTFOUND` from this runner.
+The live Phase 7 verifier requires the same regular PowerShell with Diana
+EVM RPC access. See the [verifier runbook](apps/verifier/README.md).
 
 ## Tracking items
 
-1. **fUSD/fETH/fBTCTest token contract addresses unknown.** The kits page names the
-   zero-value test tokens but the retrievable pages did not list 0x addresses. Impact:
-   token-binding demo may need to use native QOR (a real testnet asset) or an own
-   MockAsset on testnet as the policy's allowed asset. Resolution path: ask on the
-   official Discord / check dashboard.qorechain.io after sign-in. Not blocking: the
-   policy kernel binds to _any_ asset address; native QOR is a real asset path.
+1. **Other faucet ERC-20 addresses remain unverified.** The Phase 3 workflow uses
+   Diana fUSD at `0x97143B771D34ddb9130b807b135Ae675A5a963CA` when its ERC-20
+   balance can fund the payment. The faucet bank balance alone did not clear
+   that check. The fallback uses the project's valueless BOUNDTEST ERC-20.
+   [Build Before Q-Day FAQ](https://build.qorechain.io/faq)
 2. **Faucet requires sign-in** (dashboard.qorechain.io/faucet, 100 QOR / 24 h / IP).
    Impact: fresh-clone evaluation needs one manual funding step. Documented in README;
    test wallets ship no funds in the repo (secret-handling policy).
 
 ## Closed
 
-(none yet)
+### B-1 - Phase 2 confirmed hybrid transaction
+
+The funded operator run confirmed the transaction at block `10981624` with a
+verified PQ signature. See [the confirmed receipt](deployments/PHASE2_TX.md).
+
+### B-3 - Official QoreSeal is available
+
+The operator installed `@qorechain/qoreseal@0.1.0`. TypeScript can import the
+package, and the real QoreSeal envelope and request-flow tests passed.

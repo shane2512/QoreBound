@@ -4,7 +4,7 @@
 payments; a QoreChain-anchored policy decides; every result is independently verifiable —
 even when the agent's classical key is stolen.
 
-> Status: Phase 1 complete (repository foundation). See [docs/PHASE_STATUS.md](docs/PHASE_STATUS.md).
+> Status: Phases 0–6 complete. See the [phase status](docs/PHASE_STATUS.md) and [Diana agent payment evidence](deployments/PHASE6.md).
 
 ## What Bound is
 
@@ -66,10 +66,30 @@ docs/SDK_AVAILABILITY.md  verified QoreChain facts: endpoints, versions, APIs
 | `pnpm install`              | install dependencies                                        |
 | `pnpm verify`               | typecheck + lint + unit tests (the reproducible core check) |
 | `pnpm test`                 | unit tests only                                             |
+| `pnpm dashboard:dev`        | serve live network status on 127.0.0.1:4173                 |
+| `pnpm test:live`            | read-only connection tests against Diana                    |
+| `pnpm tx:connect`           | send and verify the funded testnet self-transfer            |
 | `pnpm typecheck`            | TypeScript strict across all workspaces                     |
 | `pnpm lint` / `pnpm format` | ESLint / Prettier                                           |
 
 CI runs the same pipeline on every push/PR (`.github/workflows/ci.yml`).
+
+## Policy kernel development
+
+From a clone, initialize the pinned Foundry test dependency with
+`git submodule update --init contracts/lib/forge-std`. With Foundry installed,
+run `forge build --root contracts` and `forge test --root contracts` from the
+repository root. The contract tests use an in-memory token and precompile stand-ins.
+See [the phase status](docs/PHASE_STATUS.md) for live verification evidence.
+
+## QoreChain references
+
+The [Build Before Q-Day kits](https://github.com/qorechain/build-before-qday)
+provide reference patterns for on-chain PQ key lookup and signature verification
+(`workshop-2/01-qday-vault`), scoped agent spending
+(`workshop-2/02-pq-agent`) and registered recipient keys with client-side
+encryption (`workshop-3/01-qoreseal`). Bound uses its own policy, intent and
+receipt design.
 
 ## Documentation
 
