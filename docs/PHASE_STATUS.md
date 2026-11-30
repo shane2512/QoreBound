@@ -242,3 +242,35 @@ Evidence:
 Open blockers: None for Phase 9 exit. Sandbox DNS remains a runner limitation.
 Next phase: Phase 10 - Judge experience.
 ```
+
+```text
+Phase: Phase 10 - Judge experience
+Status: COMPLETE
+Evidence:
+- The dashboard shows the recorded encrypted request commitment, structured
+  proposal, policy limits, payment block and eight labeled attack replays.
+- The verifier page calls the existing read-only Diana verifier and shows
+  live success only for a verified executed receipt. Recorded evidence remains
+  visible if the live check is unavailable.
+- Typechecking, lint, 63 TypeScript tests and 26 Foundry tests passed. The
+  operator confirmed the live receipt and attack replay from a regular browser.
+Open blockers: None for Phase 10 exit.
+Next phase: Phase 11 - Submission and demo hardening.
+```
+
+```text
+Phase: Phase 11 - Submission and demo hardening
+Status: BLOCKED
+Evidence:
+- The local release candidate passed typechecking, lint, 63 TypeScript tests
+  and 26 Foundry tests. Clean-checkout verification of the final committed
+  revision is pending.
+- The submission brief maps official criteria to the scoped Diana window,
+  EVM spending kernel, and QoreSeal evidence. It identifies that the native
+  abstract-account spending-rule module remains unverified in this app.
+- The featured image, demo script, architecture, security, AI usage and
+  delivery checklist are prepared. The repository includes its MIT license.
+Open blockers: B-6, public repository, frozen commit and video evidence;
+B-7, organizer confirmation or native spending-rule evidence.
+Next phase: Phase N - Post-submission review, after Phase 11 exits.
+```

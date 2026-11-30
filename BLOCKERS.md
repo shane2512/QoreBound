@@ -5,7 +5,20 @@ closed when the evidence exists in the repo or on testnet.
 
 ## Open
 
-None for the Phase 9 exit gate.
+### B-6 - Public submission evidence pending
+
+Supply a public GitHub URL and a viewable demo video of at most three
+minutes. Freeze the submission revision and reproduce the checks from that
+revision. The local checkout has no configured Git remote. The browser
+walkthrough was confirmed by the operator, but no recording was supplied.
+
+### B-7 - Category interpretation for smart-account spending rules
+
+The official AI Agents criteria list smart-account spending rules. Bound
+proves spending enforcement in its EVM kernel. It has no verified native
+abstract-account spending-rule run. Obtain organizer confirmation that the
+EVM kernel qualifies, or add and verify the native integration before
+claiming coverage of that criterion. [Submission evidence](docs/SUBMISSION.md)
 
 ## Tracking items
 
@@ -44,3 +57,8 @@ package, and the real QoreSeal envelope and request-flow tests passed.
 The operator cloned the committed repo with its pinned Foundry submodule,
 ran `pnpm install --frozen-lockfile`, and passed typechecking, lint, all 60
 TypeScript tests and all 26 Foundry tests with `pnpm verify`.
+
+### B-5 - Phase 10 evaluator walkthrough confirmed
+
+The operator confirmed the dashboard's live receipt check and the replay
+case in a regular browser.
