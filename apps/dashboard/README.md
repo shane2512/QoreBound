@@ -1,10 +1,20 @@
 # Bound dashboard
 
 Run `pnpm dashboard:dev` from the repository root and open
-[the local status page](http://127.0.0.1:4173). The server checks the Cosmos and
-EVM chain IDs with the shared chain client on each page load. It displays the
-Cosmos block height from Diana or reports that Diana could not be verified.
-The page requires network access and uses public endpoints.
+[the judge dashboard](http://127.0.0.1:4173). The walkthrough needs no wallet,
+environment file, or faucet funds.
+
+1. In **Payment walkthrough**, expand the request, intent and policy fields.
+   Open **Payment block** to inspect the confirmed Diana run.
+2. Select **Verify live**. With Diana RPC access, you should see **Receipt
+   verified live**, receipt **3** and block **11014708**. If RPC access fails,
+   the recorded walkthrough remains available and the live result says
+   **Live check unavailable**.
+3. Open **Attack lab** and select any case to reveal its recorded rejection
+   code. These controls replay the eight read-only Diana results locally.
+
+The [network status page](http://127.0.0.1:4173/network) checks the Cosmos and
+EVM chain IDs and displays the latest Cosmos block height when reachable.
 
 The browser-compatible client in `confidential-client.ts` seals requests
 locally and sends only salted ciphertext and its commitment to
