@@ -41,7 +41,7 @@ function page(content: string): string {
 <body><main>
   <h1>Bound network status</h1>
   ${content}
-  <a href="/">Refresh status</a>
+  <a href="/network">Refresh status</a> · <a href="/">Back to dashboard</a>
 </main></body>
 </html>`;
 }

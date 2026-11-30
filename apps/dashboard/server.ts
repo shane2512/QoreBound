@@ -1,9 +1,12 @@
 import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { judgePage, verifyDemoReceipt } from "./judge.js";
 import { networkPage } from "./network.js";
 import { createRequestStore } from "./request-store.js";
 import { MAX_REQUEST_BODY_BYTES, REQUESTS_PATH } from "./request-wire.js";
 
 const requestStore = createRequestStore();
+const styles = await readFile(new URL("./dashboard.css", import.meta.url));
 
 createServer(async (request, response) => {
   const path = request.url ?? "";
@@ -39,12 +42,22 @@ createServer(async (request, response) => {
     }
     return;
   }
-  if (request.method !== "GET" || request.url !== "/") {
+  if (request.method === "GET" && path === "/dashboard.css") {
+    response.writeHead(200, { "Content-Type": "text/css; charset=utf-8" }).end(styles);
+    return;
+  }
+  if (request.method !== "GET" || !["/", "/verify", "/network"].includes(path)) {
     response.writeHead(404).end();
     return;
   }
 
-  const { status, html } = await networkPage();
+  const { status, html } =
+    path === "/network"
+      ? await networkPage()
+      : {
+          status: 200,
+          html: judgePage(path === "/verify" ? await verifyDemoReceipt() : undefined),
+        };
   response
     .writeHead(status, {
       "Content-Type": "text/html; charset=utf-8",
@@ -52,5 +65,5 @@ createServer(async (request, response) => {
     })
     .end(html);
 }).listen(4173, "127.0.0.1", () => {
-  console.log("Bound network status: http://127.0.0.1:4173");
+  console.log("Bound judge dashboard: http://127.0.0.1:4173");
 });
