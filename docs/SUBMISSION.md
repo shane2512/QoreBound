@@ -36,5 +36,8 @@ replay of the eight recorded read-only rejection cases.
 - Viewable demo URL and a backup recording of at most three minutes.
 - Confirmation of how the published smart-account criterion applies to Bound's EVM kernel.
 
-The judge dashboard is a read-only walkthrough. The proof CLI performs
-testnet wallet and policy setup. The dashboard has no QoreX wallet connection.
+The judge dashboard presents the historical Diana walkthrough. The consumer
+frontend uses QoreX for approvals, policy creation, revocation and payment
+submission. The local agent CLI seals bills and signs proposals. A funded
+wallet run of this new browser path is pending. The previously confirmed
+payment used the proof CLI.

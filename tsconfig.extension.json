@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "./dist/extension",
+    "noEmit": false,
+    "noEmitOnError": true,
+    "types": []
+  },
+  "include": [
+    "apps/extension/**/*.ts",
+    "packages/vault/src/**/*.ts",
+    "packages/shared-types/src/**/*.ts"
+  ]
+}

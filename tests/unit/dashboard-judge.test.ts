@@ -7,7 +7,7 @@ describe("judge walkthrough", () => {
   it("keeps the recorded payment and all eight replay cases available without RPC", () => {
     const html = judgePage();
     expect(html).toContain("Recorded Diana run");
-    expect(html).toContain("Simulated replay");
+    expect(html).toContain("Recorded read-only checks");
     expect(html.match(/<details class="case">/g)).toHaveLength(8);
     expect(html).toContain("CLASSICAL_ONLY_AUTHORIZATION");
     expect(html).toContain("NONCE_ALREADY_USED");
@@ -18,7 +18,7 @@ describe("judge walkthrough", () => {
   it("reports unavailable evidence without treating the recorded payment as a live result", () => {
     const html = judgePage({ status: "INCOMPLETE_EVIDENCE", reason: "RPC unavailable" });
     expect(html).toContain("Live check unavailable");
-    expect(html).toContain("Simulated replay");
+    expect(html).toContain("Recorded read-only checks");
     expect(html).not.toContain("Receipt verified live");
   });
 

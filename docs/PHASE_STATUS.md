@@ -262,7 +262,7 @@ Next phase: Phase 11 - Submission and demo hardening.
 Phase: Phase 11 - Submission and demo hardening
 Status: BLOCKED
 Evidence:
-- The local release candidate passed typechecking, lint, 63 TypeScript tests
+- The local release candidate passed typechecking, lint, 68 TypeScript tests
   and 26 Foundry tests. Clean-checkout verification of the final committed
   revision is pending.
 - The submission brief maps official criteria to the scoped Diana window,
@@ -270,7 +270,12 @@ Evidence:
   abstract-account spending-rule module remains unverified in this app.
 - The featured image, demo script, architecture, security, AI usage and
   delivery checklist are prepared. The repository includes its MIT license.
+- The wallet frontend imports a sealed request and signed proposal, reads
+  Diana policy state, requests owner's QoreX approvals, and independently
+  verifies the resulting receipt. The local agent prepares one bill at a
+  time. The new browser execution requires a funded acceptance run.
 Open blockers: B-6, public repository, frozen commit and video evidence;
-B-7, organizer confirmation or native spending-rule evidence.
+B-7, organizer confirmation or native spending-rule evidence; B-8, live
+consumer-browser payment acceptance with QoreX.
 Next phase: Phase N - Post-submission review, after Phase 11 exits.
 ```

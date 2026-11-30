@@ -20,6 +20,14 @@ abstract-account spending-rule run. Obtain organizer confirmation that the
 EVM kernel qualifies, or add and verify the native integration before
 claiming coverage of that criterion. [Submission evidence](docs/SUBMISSION.md)
 
+### B-8 - Consumer frontend live workflow pending
+
+The live browser workflow requires a funded QoreX wallet on Diana, spendable
+ERC-20 fUSD, and a bill file prepared by the approved agent's local QoreSeal
+client. Run the wallet approval sequence through mined execution and verify
+the resulting payment receipt to close this blocker. The CLI-generated
+historical receipts only prove the earlier flow.
+
 ## Tracking items
 
 1. **Other faucet ERC-20 addresses remain unverified.** The Phase 3 workflow uses
@@ -62,3 +70,16 @@ TypeScript tests and all 26 Foundry tests with `pnpm verify`.
 
 The operator confirmed the dashboard's live receipt check and the replay
 case in a regular browser.
+
+## Independent QoreBound wallet migration
+
+- **QB-1, live wallet acceptance.** This runner cannot reach official Diana
+  hosts. Phase 2 needs a funded disposable extension account, a real
+  Chromium extension session and fresh independent native signing evidence.
+- **QB-2, native on-chain capability enforcement.** The existing ERC-20
+  kernel cannot constrain native QOR sends. Verify the native authenticator
+  controls before enabling automated or high-value native action.
+- **QB-3, wallet foundation clean-checkout gate.** The extension build and
+  test suite pass in the existing checkout. Git for Windows could not start
+  its shell for a clean clone in this runner (0xC0000022). The migration
+  changes need to be committed and verified from a fresh checkout.

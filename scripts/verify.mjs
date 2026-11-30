@@ -24,6 +24,7 @@ function pnpm(...arguments_) {
 }
 
 run(process.execPath, [require.resolve("typescript/bin/tsc"), "--project", "tsconfig.verify.json"]);
+run(process.execPath, ["scripts/build-extension.mjs"]);
 pnpm("run", "lint");
 pnpm("run", "test");
 run("forge", ["test", "--root", "contracts"]);

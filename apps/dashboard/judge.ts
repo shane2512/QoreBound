@@ -27,7 +27,7 @@ const client = createPublicClient({
   transport: http(TESTNET_ENDPOINTS.evmRpc, { timeout: 5_000, retryCount: 0 }),
 });
 
-export const verifyDemoReceipt = () => verifyReceipt(client, kernel, proof.payment);
+export const verifyRecordedReceipt = () => verifyReceipt(client, kernel, proof.payment);
 
 function digest(label: string, hash: Hash) {
   return `<details class="digest"><summary>${label} <code>${hash.slice(0, 10)}…${hash.slice(-6)}</code></summary><code>${hash}</code></details>`;
@@ -59,7 +59,7 @@ export function judgePage(result?: Verification) {
 <body>
   <header class="top"><div class="shell bar">
     <a class="brand" href="/" aria-label="Bound home"><span class="mark" aria-hidden="true">↳</span> Bound</a>
-    <nav aria-label="Dashboard"><a href="/#policy">Payment</a><a href="/#attack-lab">Attack lab</a><a href="/network">Network status</a></nav>
+    <nav aria-label="Dashboard"><a href="/judge#policy">Payment</a><a href="/judge#attack-lab">Attack lab</a><a href="/network">Network status</a></nav>
   </div></header>
   <main class="shell">
     <section class="intro" aria-labelledby="title">
@@ -84,8 +84,8 @@ export function judgePage(result?: Verification) {
     </section>
 
     <section class="lab" id="attack-lab" aria-labelledby="lab-title">
-      <div class="section-title"><h2 id="lab-title">Attack lab</h2><span class="tag">Simulated replay</span></div>
-      <p>Open a case to replay the reason code recorded by the Diana kernel. The original checks were read-only calls.</p>
+      <div class="section-title"><h2 id="lab-title">Attack lab</h2><span class="tag">Recorded read-only checks</span></div>
+      <p>Open a case to inspect the reason code returned by the Diana kernel in the recorded drill.</p>
       <div class="cases">
         ${cases.map(([label, code]) => `<details class="case"><summary>${label}</summary><p><strong>Rejected</strong><code>${code}</code></p></details>`).join("")}
       </div>

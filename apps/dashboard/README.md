@@ -1,24 +1,52 @@
-# Bound dashboard
+# Bound wallet payments
 
-Run `pnpm dashboard:dev` from the repository root and open
-[the judge dashboard](http://127.0.0.1:4173). The walkthrough needs no wallet,
-environment file, or faucet funds.
+From the repository root, run:
 
-1. In **Payment walkthrough**, expand the request, intent and policy fields.
-   Open **Payment block** to inspect the confirmed Diana run.
-2. Select **Verify live**. With Diana RPC access, you should see **Receipt
-   verified live**, receipt **3** and block **11014708**. If RPC access fails,
-   the recorded walkthrough remains available and the live result says
-   **Live check unavailable**.
-3. Open **Attack lab** and select any case to reveal its recorded rejection
-   code. These controls replay the eight read-only Diana results locally.
+```powershell
+npm run dev
+```
 
-The [network status page](http://127.0.0.1:4173/network) checks the Cosmos and
-EVM chain IDs and displays the latest Cosmos block height when reachable.
+Open [Bound](http://127.0.0.1:4173) and connect QoreX on Diana testnet.
+The paying wallet needs test QOR for fees and spendable Diana ERC-20 fUSD.
+Connecting reads the wallet address and balance. The browser server has no
+wallet credentials.
 
-The browser-compatible client in `confidential-client.ts` seals requests
-locally and sends only salted ciphertext and its commitment to
-`POST /api/requests`. The loopback development server stores up to 128
-encrypted requests in memory. Read one with `GET /api/requests/<commitment>`.
-The authorized recipient opens it locally using the original binding and
-recipient keys. Restarting the server clears the store.
+## Prepare and pay a bill
+
+1. Copy the owner address from Bound. On the approved agent's machine,
+   configure its Diana mnemonic in the ignored .env file and ensure its
+   ML-DSA key is registered. The agent can be a different wallet from the
+   paying QoreX owner.
+2. Run the command below with the owner, the supplier's actual EVM address,
+   the bill amount, and the maximum per-payment amount. Keep the generated
+   file out of Git. The command may register the agent's QoreSeal key if
+   it is missing. The bill is encrypted and opened locally by the agent.
+   Only the sealed envelope and public authorization go into the file.
+
+   ```powershell
+   New-Item -ItemType Directory -Force .keys
+   npm run payment:prepare -- <owner-address> <supplier-address> 1 3 .keys/bill.json
+   ```
+
+3. Import the file in Bound. Review the full recipient address, amount, cap
+   and expiry. Confirm **Create protected rule**, **Approve exact amount**,
+   and **Pay with QoreX** as individual transactions. Diana checks the
+   agent signature and rule. If a hash is pending, select **Check transaction**
+   before attempting another action.
+4. Bound independently verifies the payment receipt once the transaction is
+   mined. A confirmed rejection and a verified execution have different
+   receipt outcomes. Use **Receipts** to verify any payment hash for the
+   configured kernel and export the result.
+5. **Revoke rule** stops future execution of that policy. **Clear payment
+   allowance** separately zeros the wallet's fUSD allowance to the kernel.
+   The allowance is shared across rules for that wallet and token.
+
+Each file authorizes one bill and expires after one hour. The flow submits
+through QoreX on demand. It has no background schedule for recurring payments.
+
+## Recorded evidence
+
+[Judge evidence](http://127.0.0.1:4173/judge) shows the historical Diana drill,
+including eight read-only rejection results and receipt 3. Open
+[network status](http://127.0.0.1:4173/network) to check the live chain IDs and
+latest Cosmos block height.

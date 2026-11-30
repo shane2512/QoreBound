@@ -1,10 +1,19 @@
-# Bound
+# QoreBound
+
+QoreBound is migrating to an independent QoreChain Diana extension wallet.
+The current extension build implements the local vault foundation. Wallet
+onboarding and signing follow in Phase 2. [Migration status](MIGRATION_STATUS.md)
+
+Build the extension with `npm run extension:build` and load `dist/extension`
+with **Load unpacked** at `chrome://extensions`. [Extension setup](apps/extension/README.md)
+
+## Existing Bound payment proof
 
 **Policy-bound payments from encrypted purchase requests.** Bound builds a structured
 payment intent. A QoreChain contract enforces the spending policy and anchors a receipt
 that an independent verifier can check.
 
-Phases 0-10 are complete. The Diana drill confirmed one BOUNDTEST payment after
+The earlier Bound payment implementation completed its Phases 0–10. The Diana drill confirmed one BOUNDTEST payment after
 read-only policy checks, including rejection of classical-only authorization.
 See [Phase 8 results](tests/attacks/PHASE8.md#diana-proof) and the
 [phase status](docs/PHASE_STATUS.md).
@@ -79,7 +88,7 @@ docs/SDK_AVAILABILITY.md  verified QoreChain facts: endpoints, versions, APIs
 | `pnpm verify`               | typecheck, lint, TypeScript and Foundry tests                  |
 | `pnpm verify --live`        | core checks plus live read-only tests and receipt verification |
 | `pnpm test`                 | unit tests only                                                |
-| `pnpm dashboard:dev`        | serve the judge walkthrough on 127.0.0.1:4173                  |
+| `npm run dev`               | start the wallet payment app and Diana evidence pages          |
 | `pnpm test:live`            | read-only connection tests against Diana                       |
 | `pnpm tx:connect`           | send and verify the funded testnet self-transfer               |
 | `pnpm typecheck`            | TypeScript strict across all workspaces                        |
