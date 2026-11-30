@@ -18,11 +18,13 @@
     "test:watch": "vitest",
     "test:live": "vitest run --config vitest.live.config.ts",
     "dashboard:dev": "tsx apps/dashboard/server.ts",
-    "verify": "pnpm typecheck && pnpm lint && pnpm test",
+    "verify": "node scripts/verify.mjs",
     "tx:connect": "tsx --env-file=.env scripts/phase2-connect-tx.ts",
     "phase3:deploy": "tsx --env-file=.env scripts/phase3-testnet.ts deploy",
     "phase3:prove": "tsx --env-file=.env scripts/phase3-testnet.ts prove",
     "phase6:prove": "tsx --env-file=.env scripts/phase3-testnet.ts agent",
+    "phase8:account": "tsx scripts/account-init.ts phase8",
+    "phase8:prove": "tsx --env-file=.env.phase8 scripts/phase3-testnet.ts regression",
     "account:init": "tsx scripts/account-init.ts"
   },
   "devDependencies": {

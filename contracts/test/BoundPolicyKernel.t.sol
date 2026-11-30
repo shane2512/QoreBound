@@ -230,6 +230,24 @@ contract BoundPolicyKernelTest is Test {
         _rejectWithSignature(intent, new bytes(0), BoundPolicyKernel.Reason.CLASSICAL_ONLY_AUTHORIZATION);
     }
 
+    function testClassicalOnlyDoesNotConsumeAllowanceOrBlockAuthorizedPayment() public {
+        BoundPolicyKernel.Intent memory proposal = intent;
+        uint256 allowanceBefore = token.allowance(OWNER, address(kernel));
+        uint256 ownerBalanceBefore = token.balanceOf(OWNER);
+
+        _rejectWithSignature(proposal, new bytes(65), BoundPolicyKernel.Reason.CLASSICAL_ONLY_AUTHORIZATION);
+        assertEq(token.allowance(OWNER, address(kernel)), allowanceBefore);
+        assertEq(token.balanceOf(OWNER), ownerBalanceBefore);
+        (,, uint256 executions, uint256 spent) = kernel.policyState(proposal.policyId);
+        assertEq(executions, 0);
+        assertEq(spent, 0);
+
+        _accept(proposal);
+        assertEq(token.allowance(OWNER, address(kernel)), allowanceBefore - proposal.amount);
+        assertEq(token.balanceOf(OWNER), ownerBalanceBefore - proposal.amount);
+        _reject(proposal, BoundPolicyKernel.Reason.NONCE_ALREADY_USED);
+    }
+
     function testMissingProofOfPossession() public {
         vm.mockCall(
             KEYS,
