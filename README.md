@@ -4,7 +4,7 @@
 payment intent. A QoreChain contract enforces the spending policy and anchors a receipt
 that an independent verifier can check.
 
-Phases 0-9 are complete. The Diana drill confirmed one BOUNDTEST payment after
+Phases 0-10 are complete. The Diana drill confirmed one BOUNDTEST payment after
 read-only policy checks, including rejection of classical-only authorization.
 See [Phase 8 results](tests/attacks/PHASE8.md#diana-proof) and the
 [phase status](docs/PHASE_STATUS.md).
@@ -15,6 +15,14 @@ See [Phase 8 results](tests/attacks/PHASE8.md#diana-proof) and the
 - The policy kernel applies its asset, recipient, spending and expiry rules.
 - The receipt registry anchors evaluated outcomes on Diana.
 - The verifier checks public transaction data and registry state.
+
+```mermaid
+flowchart LR
+    Client[Request client] -->|Sealed invoice| Store[Ciphertext store]
+    Store -->|Envelope| Agent[Agent runtime]
+    Agent -->|Signed intent| Kernel[Policy kernel and registry]
+    Kernel -->|Public evidence| Verifier[Independent verifier]
+```
 
 Target network: **QoreChain Diana testnet** (Cosmos chain id `qorechain-diana`,
 EVM chain id `9800`). Post-quantum primitives: ML-DSA-87 (FIPS 204) for authorization,
@@ -56,7 +64,7 @@ packages/config         environment validation (fails clearly, testnet-only)
 packages/crypto-adapter typed post-quantum adapter (Phase 4)
 apps/agent-runtime      bounded proposal engine (Phase 6)
 apps/verifier           independent receipt verifier (Phase 7)
-apps/dashboard          testnet status and encrypted request API
+apps/dashboard          judge walkthrough, testnet status and encrypted request API
 contracts/              BoundPolicyKernel + ReceiptRegistry (Solidity, Phase 3)
 tests/                  integration (Phase 2+) and attacks (Phase 8)
 docs/spec/              the product contract (read PHASES.md first)
@@ -71,7 +79,7 @@ docs/SDK_AVAILABILITY.md  verified QoreChain facts: endpoints, versions, APIs
 | `pnpm verify`               | typecheck, lint, TypeScript and Foundry tests                  |
 | `pnpm verify --live`        | core checks plus live read-only tests and receipt verification |
 | `pnpm test`                 | unit tests only                                                |
-| `pnpm dashboard:dev`        | serve live network status on 127.0.0.1:4173                    |
+| `pnpm dashboard:dev`        | serve the judge walkthrough on 127.0.0.1:4173                  |
 | `pnpm test:live`            | read-only connection tests against Diana                       |
 | `pnpm tx:connect`           | send and verify the funded testnet self-transfer               |
 | `pnpm typecheck`            | TypeScript strict across all workspaces                        |
@@ -98,6 +106,9 @@ receipt design.
 
 ## Documentation
 
+- [Submission brief](docs/SUBMISSION.md) maps the category criteria to Diana evidence.
+- [Security](SECURITY.md) describes reporting and secret handling.
+- [AI usage](AI_USAGE.md) records development assistance and operator verification.
 - [Evidence](EVIDENCE.md) maps claims to tests and on-chain records.
 - [Deployments](DEPLOYMENTS.md) lists contract addresses and deployment blocks.
 - [Threat model](THREAT_MODEL.md) describes the security scope and limits.

@@ -1,6 +1,14 @@
 # Bound architecture
 
-These decisions govern the Phase 3 policy kernel. See [the architecture specification](docs/spec/ARCHITECTURE_SPEC.md) for the product-wide data flow.
+The request client seals the purchase request for the agent-side recipient
+using the registered QoreSeal key. The request API stores the sealed envelope
+and its commitment. The recipient opens it locally, builds a structured intent,
+and submits only through the configured Diana kernel. The kernel checks the
+intent and anchors the outcome. The verifier retrieves the transaction, block
+and registry commitment through public Diana RPC. The dashboard displays the
+recorded payment and can invoke the read-only verifier.
+
+## Phase 3 kernel decisions
 
 1. **Hash parity.** Solidity and TypeScript use Keccak-256 over standard ABI encoding for policy, intent and on-chain receipt commitments. Each encoding starts with a distinct versioned domain tag. The intent also binds the kernel address, EVM chain ID and hash of the Cosmos chain ID. ML-DSA signs the raw 32-byte intent digest. SHAKE-256 remains the off-chain ciphertext commitment and JSON receipt export hash. The exported receipt adds the transaction hash, which the EVM cannot access during execution. The independent verifier must bind both through the registry event in the confirmed transaction receipt.
 2. **Recorded rejection.** A well-formed intent that fails an authorization or policy check returns its stable code and anchors a rejected receipt without consuming the nonce. Zero policy IDs and malformed calldata revert. Transfer or anchoring failures revert atomically because the rejection vocabulary has no settlement error. Receipt IDs include a monotonic sequence so repeated attempts each have evidence. Only the deploying kernel can write its registry.

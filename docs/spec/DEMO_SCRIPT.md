@@ -1,7 +1,8 @@
 # Bound Three-Minute Demo
 
-Use the Diana walkthrough from [Phase 8](../../tests/attacks/PHASE8.md#diana-proof).
-Show the terminal and explorer for steps outside the dashboard.
+Start the [judge dashboard](../../apps/dashboard/README.md) before recording.
+Use the same recorded Diana run throughout and keep a separate local copy
+of the completed recording. [Phase 8 evidence](../../tests/attacks/PHASE8.md#diana-proof)
 
 ## 0:00 to 0:35 — Policy and request
 
@@ -15,7 +16,8 @@ invoice plaintext and wallet credentials off the screen.
 Show the intent hash and policy ID. The runtime builds the intent from
 structured fields and ignores the invoice memo. Show the kernel's read-only
 responses for classical-only authorization, wrong recipient, amount above
-the cap and expiry. Label these checks as live simulations on Diana.
+the cap and expiry. In the dashboard, open the **Simulated replay** cards.
+They replay reason codes from the original Diana read-only calls.
 
 ## 1:25 to 2:05 — Payment and replay
 
@@ -25,13 +27,12 @@ read-only replay check returning NONCE_ALREADY_USED after the payment.
 
 ## 2:05 to 2:40 — Independent verification
 
-Run the public verifier and show its actual output. It checks the
-transaction, block, kernel events and receipt registry. The recorded
-[Phase 7 proof](../../deployments/PHASE6.md#phase-7-independent-verification)
-returned VALID for receipt 2.
+Select **Verify live** and show the actual result. The verifier checks the
+transaction, block, kernel events and receipt registry. The operator's
+clean-checkout run returned VALID for receipt 3. [Verification evidence](../../EVIDENCE.md#clean-checkout-verification)
 
 ```sh
-pnpm exec tsx scripts/phase7-verify.ts 0xe2de14922d77bb6453f7a63a16e29041a2f44a8b944793a84601ac7785cc9fd5
+pnpm exec tsx scripts/phase7-verify.ts 0x2ebe4568dd86c72e15ab4b4fc1846cb0f88656afe9fd32d316b7ff5541a452ee
 ```
 
 ## 2:40 to 3:00 — Reproduce the evidence
