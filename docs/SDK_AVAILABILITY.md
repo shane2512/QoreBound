@@ -170,3 +170,27 @@ Adapter-level work (composition, not invention):
   not confirmed; demo defaults to native-QOR path (real testnet asset) unless found.
 - SVM lane: not open on the network yet — irrelevant to Bound (EVM + native only).
 - Public testnet endpoints are rate-limited per IP (official .env.example note).
+
+## Independent extension feasibility
+
+The installed SDK exposes deriveUnifiedAccount and EthNativeSigner. Its
+testnet preset reports qorechain-diana and the existing REST and consensus
+RPC endpoints. The prior native hybrid transfer confirms this SDK path in
+the CLI. A browser extension must still prove it can bundle the required
+modules, use the transport in Manifest V3, and independently confirm a
+transaction. [Official developer package guide](https://docs.qorechain.io/developer-tools/overview/)
+[Existing native proof](../deployments/PHASE2_TX.md)
+
+QoreX's injected provider is a protocol reference for later dApp
+interoperability. QoreBound owns its vault and uses the SDK to sign locally.
+The published native delegate flow is a candidate for on-chain capability
+enforcement. Recipient and target coverage require verification before
+automation. [QoreX provider guide](https://docs.qorechain.io/qorex/dapp-integration/)
+[Native authenticator guide](https://docs.qorechain.io/sdk/guides/authenticators/)
+
+MV3 workers can terminate between requests. A restarted worker must start
+locked. Extension storage will hold a versioned encrypted record. Restrict
+storage access to trusted extension contexts. Page scripts and content scripts
+are untrusted inputs; neither handles unlock or signs. [Worker lifecycle](https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle)
+[Storage](https://developer.chrome.com/docs/extensions/reference/api/storage)
+[Web Crypto key derivation](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/deriveKey)
