@@ -60,6 +60,25 @@ If it fails after submitting a payment, check that transaction before retrying.
 If only the BOUNDTEST deployment succeeded, pass its EVM deployment hash as the
 second argument to reuse it.
 
+## Phase 8 negative authorization proof
+
+Generate a disposable wallet with `pnpm phase8:account` if `.env.phase8`
+does not exist. Fund its public Cosmos address at the Diana testnet faucet.
+The proof registers the necessary keys and uses the existing kernel with an
+isolated BOUNDTEST token.
+
+```powershell
+Set-Location D:\Bound
+forge build --root contracts
+pnpm.cmd --config.verify-deps-before-run=false phase8:prove
+```
+
+Look for all eight kernel rejection checks, the memo check and the verified
+payment receipt. The kernel rejections are read-only calls. If the proof stops
+after deploying the token but before payment, append its deployment EVM hash to
+`phase8:prove` to reuse it. If a payment was submitted, inspect that transaction
+before rerunning.
+
 ## Record the phase commits
 
 Use the same regular terminal after the live proof evidence has been recorded.
