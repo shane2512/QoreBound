@@ -1,19 +1,20 @@
 # Bound
 
-**Verifiable autonomy for private payments.** An AI agent proposes confidential supplier
-payments; a QoreChain-anchored policy decides; every result is independently verifiable —
-even when the agent's classical key is stolen.
+**Policy-bound payments from encrypted purchase requests.** Bound builds a structured
+payment intent. A QoreChain contract enforces the spending policy and anchors a receipt
+that an independent verifier can check.
 
-> Status: Phases 0–6 complete. See the [phase status](docs/PHASE_STATUS.md) and [Diana agent payment evidence](deployments/PHASE6.md).
+Phases 0–8 are complete. The Diana drill confirmed one BOUNDTEST payment after
+read-only policy checks, including rejection of classical-only authorization.
+See [Phase 8 results](tests/attacks/PHASE8.md#diana-proof) and the
+[phase status](docs/PHASE_STATUS.md).
 
 ## What Bound is
 
-Bound makes autonomous agents accountable without exposing private business data:
-
-- the **agent** proposes (a structured intent, never a raw transfer),
-- the **on-chain policy kernel** decides (limits live on QoreChain, not in agent code),
-- **QoreChain records** (hybrid secp256k1 + ML-DSA-87 signatures, verifiable receipts),
-- the **independent verifier** checks (it never trusts the agent runtime).
+- The recipient client opens the QoreSeal envelope locally and builds a structured intent.
+- The policy kernel applies its asset, recipient, spending and expiry rules.
+- The receipt registry anchors evaluated outcomes on Diana.
+- The verifier checks public transaction data and registry state.
 
 Target network: **QoreChain Diana testnet** (Cosmos chain id `qorechain-diana`,
 EVM chain id `9800`). Post-quantum primitives: ML-DSA-87 (FIPS 204) for authorization,
@@ -22,12 +23,16 @@ packages (`@qorechain/sdk`, `@qorechain/qoresign`, `@qorechain/qoreseal`, `@qore
 
 ## Quickstart
 
-Requirements: Node.js ≥ 20.16 (22+ recommended), pnpm ≥ 9 (developed with 11.25).
+Tested with Node.js 26, pnpm 11.25.0 and Foundry 1.5.1.
 
 ```sh
-pnpm install          # install workspace dependencies
-pnpm verify           # typecheck + lint + unit tests (no network, no keys needed)
+git submodule update --init --recursive
+pnpm install --frozen-lockfile
+pnpm verify
 ```
+
+Run `pnpm verify --live` to add read-only Diana checks and independently
+verify the Phase 8 payment. Both verification commands run without wallet credentials.
 
 ### Configure (for phases 2+; unit tests need nothing)
 
@@ -49,11 +54,10 @@ packages/policy-types   shared types: policy, intent, receipt, rejection codes,
                         canonical serialization + domain-separated hashing
 packages/config         environment validation (fails clearly, testnet-only)
 packages/crypto-adapter typed post-quantum adapter (Phase 4)
-packages/receipt-format receipt canonicalization (Phase 7)
 apps/agent-runtime      bounded proposal engine (Phase 6)
 apps/verifier           independent receipt verifier (Phase 7)
-apps/dashboard          operator/judge UI (Phase 10)
-contracts/              PolicyAccount + ReceiptRegistry (Solidity, Phase 3)
+apps/dashboard          testnet status and encrypted request API
+contracts/              BoundPolicyKernel + ReceiptRegistry (Solidity, Phase 3)
 tests/                  integration (Phase 2+) and attacks (Phase 8)
 docs/spec/              the product contract (read PHASES.md first)
 docs/SDK_AVAILABILITY.md  verified QoreChain facts: endpoints, versions, APIs
@@ -61,18 +65,19 @@ docs/SDK_AVAILABILITY.md  verified QoreChain facts: endpoints, versions, APIs
 
 ## Commands
 
-| Command                     | Purpose                                                     |
-| --------------------------- | ----------------------------------------------------------- |
-| `pnpm install`              | install dependencies                                        |
-| `pnpm verify`               | typecheck + lint + unit tests (the reproducible core check) |
-| `pnpm test`                 | unit tests only                                             |
-| `pnpm dashboard:dev`        | serve live network status on 127.0.0.1:4173                 |
-| `pnpm test:live`            | read-only connection tests against Diana                    |
-| `pnpm tx:connect`           | send and verify the funded testnet self-transfer            |
-| `pnpm typecheck`            | TypeScript strict across all workspaces                     |
-| `pnpm lint` / `pnpm format` | ESLint / Prettier                                           |
+| Command                     | Purpose                                                        |
+| --------------------------- | -------------------------------------------------------------- |
+| `pnpm install`              | install dependencies                                           |
+| `pnpm verify`               | typecheck, lint, TypeScript and Foundry tests                  |
+| `pnpm verify --live`        | core checks plus live read-only tests and receipt verification |
+| `pnpm test`                 | unit tests only                                                |
+| `pnpm dashboard:dev`        | serve live network status on 127.0.0.1:4173                    |
+| `pnpm test:live`            | read-only connection tests against Diana                       |
+| `pnpm tx:connect`           | send and verify the funded testnet self-transfer               |
+| `pnpm typecheck`            | TypeScript strict across all workspaces                        |
+| `pnpm lint` / `pnpm format` | ESLint / Prettier                                              |
 
-CI runs the same pipeline on every push/PR (`.github/workflows/ci.yml`).
+CI is configured to run the core checks on pushes and pull requests (`.github/workflows/ci.yml`).
 
 ## Policy kernel development
 
@@ -93,6 +98,9 @@ receipt design.
 
 ## Documentation
 
+- [Evidence](EVIDENCE.md) maps claims to tests and on-chain records.
+- [Deployments](DEPLOYMENTS.md) lists contract addresses and deployment blocks.
+- [Threat model](THREAT_MODEL.md) describes the security scope and limits.
 - [docs/spec/PHASES.md](docs/spec/PHASES.md) — mandatory phase gates (start here)
 - [docs/spec/MASTER_PROMPT.md](docs/spec/MASTER_PROMPT.md) — operating contract
 - [docs/SDK_AVAILABILITY.md](docs/SDK_AVAILABILITY.md) — QoreChain SDK/primitive availability, live-verified

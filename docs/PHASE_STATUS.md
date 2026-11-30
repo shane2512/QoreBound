@@ -195,14 +195,48 @@ Next phase: Phase 7 - Receipts and independent verifier.
 
 ```text
 Phase: Phase 7 - Receipts and independent verifier
-Status: BLOCKED
+Status: COMPLETE
 Evidence:
 - The read-only verifier uses the configured Diana kernel, public transaction,
   block, receipt events and registry storage. It recomputes the intent and
   anchor hashes, checks payment or rejection events, and exports canonical JSON.
 - Local tests cover matching success, an altered receipt, an auditable
   rejection with its reason, and missing evidence.
-Open blockers: B-2 (runner access to Diana). The clean-process CLI has not returned
-VALID against the confirmed Phase 6 payment on the live network.
-Next phase: Phase 8 - Attack laboratory, after Phase 7 exit evidence.
+- The operator ran the verifier from PowerShell against Diana. It returned
+  VALID and EXECUTED for receipt 2 at block 10984438. The commitments and
+  transaction link are recorded in deployments/PHASE6.md.
+Open blockers: None for Phase 7 exit. B-2 still limits live operations from this runner.
+Next phase: Phase 8 - Attack laboratory.
+```
+
+```text
+Phase: Phase 8 - Attack laboratory
+Status: COMPLETE
+Evidence:
+- tests/attacks/PHASE8.md maps all nine scenarios to expected and locally tested outcomes.
+- The 26 Foundry tests passed. The new sequence checks that a classical-only
+  attempt preserves the allowance, balance, nonce and counters, then succeeds
+  with authorized payment and rejects a replay. Foundry uses local PQC stand-ins.
+- phase8:prove prepares a disposable Diana policy and runs read-only checks
+  around one authorized test payment.
+- The operator's live Diana run returned all eight expected kernel
+  rejection codes and ignored the invoice memo. It confirmed one authorized
+  BOUNDTEST payment with receipt 3 in block 11014708, then rejected the replay.
+Open blockers: None for Phase 8 exit. The negative calls were read-only.
+Next phase: Phase 9 - Evidence and reproducibility.
+```
+
+```text
+Phase: Phase 9 - Evidence and reproducibility
+Status: BLOCKED
+Evidence:
+- pnpm verify passed typechecking, lint, 60 TypeScript tests and 26 Foundry
+  tests in the current checkout. CI is configured to run the same core checks.
+- EVIDENCE.md maps claims to tests and chain records. DEPLOYMENTS.md records
+  addresses, versions and links to timestamped blocks. THREAT_MODEL.md sets
+  out the trust assumptions and scope. README and the demo script distinguish
+  live read-only checks from confirmed transactions.
+Open blockers: B-4, clean-checkout verification pending. B-2 also prevents
+this runner from completing the optional read-only Diana checks.
+Next phase: Phase 10 - Judge experience, after the Phase 9 exit gate passes.
 ```

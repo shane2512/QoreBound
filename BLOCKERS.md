@@ -12,8 +12,18 @@ The offline network tests now use HTTP response fixtures without opening sockets
 `api-testnet.qore.host` (`ENOTFOUND`). The operator's PowerShell reached Diana
 and confirmed the Phase 2 transaction, Phase 3 payment and Phase 6 agent payment.
 Both official Diana REST hosts still return `ENOTFOUND` from this runner.
-The live Phase 7 verifier requires the same regular PowerShell with Diana
-EVM RPC access. See the [verifier runbook](apps/verifier/README.md).
+The operator also ran the live Phase 7 verifier successfully from PowerShell.
+See the [recorded verification](deployments/PHASE6.md#phase-7-independent-verification).
+The Phase 9 `pnpm verify --live` run repeated the DNS failure after the core
+checks passed. The operator's Phase 8 payment and live read-only checks are
+recorded in [the drill results](tests/attacks/PHASE8.md#diana-proof).
+
+### B-4 - Phase 9 clean-checkout verification pending
+
+The core checks pass in the existing checkout. A clean clone attempt stopped
+when Git for Windows could not start its shell in this runner (`0xC0000022`).
+Confirm the frozen install and core checks from a clean clone after committing
+the Phase 8 and Phase 9 changes, or use the configured CI job on that revision.
 
 ## Tracking items
 
@@ -23,8 +33,8 @@ EVM RPC access. See the [verifier runbook](apps/verifier/README.md).
    that check. The fallback uses the project's valueless BOUNDTEST ERC-20.
    [Build Before Q-Day FAQ](https://build.qorechain.io/faq)
 2. **Faucet requires sign-in** (dashboard.qorechain.io/faucet, 100 QOR / 24 h / IP).
-   Impact: fresh-clone evaluation needs one manual funding step. Documented in README;
-   test wallets ship no funds in the repo (secret-handling policy).
+   Impact: submitting a new payment proof needs a funded test wallet. The core
+   checks and public receipt verification need no funding.
 
 ## Closed
 

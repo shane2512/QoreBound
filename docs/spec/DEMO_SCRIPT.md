@@ -1,98 +1,41 @@
 # Bound Three-Minute Demo
 
-## Core message
+Use the Diana walkthrough from [Phase 8](../../tests/attacks/PHASE8.md#diana-proof).
+Show the terminal and explorer for steps outside the dashboard.
 
-An AI agent can act autonomously, but its authority is narrow, encrypted and independently verifiable—even when its classical key is stolen.
+## 0:00 to 0:35 — Policy and request
 
-## 0:00–0:15 — The problem
+Show the approved recipient, the one-BOUNDTEST payment cap, the encrypted
+request commitment and the recipient key registration. The request client
+seals the invoice with QoreSeal and the recipient opens it locally. Keep
+invoice plaintext and wallet credentials off the screen.
 
-Show a simple statement:
+## 0:35 to 1:25 — Agent proposal and checks
 
-> AI agents can automate payments, but an unrestricted agent key is a company-wide single point of failure.
+Show the intent hash and policy ID. The runtime builds the intent from
+structured fields and ignores the invoice memo. Show the kernel's read-only
+responses for classical-only authorization, wrong recipient, amount above
+the cap and expiry. Label these checks as live simulations on Diana.
 
-Show the Bound policy screen.
+## 1:25 to 2:05 — Payment and replay
 
-## 0:15–0:35 — Create a policy
+Show the confirmed payment of one BOUNDTEST and receipt 3 at
+[block 11014708](https://explore.qore.network/block/11014708). Show the
+read-only replay check returning NONCE_ALREADY_USED after the payment.
 
-Set:
+## 2:05 to 2:40 — Independent verification
 
-- approved supplier,
-- maximum 8,000 fUSD,
-- one execution,
-- 10-minute expiry,
-- post-quantum authorization required.
+Run the public verifier and show its actual output. It checks the
+transaction, block, kernel events and receipt registry. The recorded
+[Phase 7 proof](../../deployments/PHASE6.md#phase-7-independent-verification)
+returned VALID for receipt 2.
 
-Show the policy hash and QoreChain testnet address.
-
-## 0:35–0:55 — Encrypt the request
-
-Enter a confidential purchase request. Show:
-
-- plaintext present only in browser,
-- ML-KEM-1024 status,
-- ciphertext commitment,
-- recipient key binding.
-
-Say:
-
-> The agent does not receive an unrestricted plaintext document or wallet key.
-
-## 0:55–1:20 — Autonomous valid payment
-
-Let the agent parse the request and create a structured intent. Show the policy checks passing. Submit the real testnet transaction. Open the explorer link.
-
-## 1:20–1:40 — Independent verification
-
-Run the verifier. Show:
-
-```text
-Policy hash: VALID
-Request commitment: VALID
-Post-quantum authorization: VALID
-Transaction: CONFIRMED
-Receipt: VALID
+```sh
+pnpm exec tsx scripts/phase7-verify.ts 0xe2de14922d77bb6453f7a63a16e29041a2f44a8b944793a84601ac7785cc9fd5
 ```
 
-## 1:40–2:30 — Attack laboratory
+## 2:40 to 3:00 — Reproduce the evidence
 
-Reveal the disposable classical key or switch to simulated compromise mode. Attempt:
-
-1. change recipient to attacker address,
-2. increase amount above the limit,
-3. replay the valid intent,
-4. submit after expiry.
-
-Show every rejection with a reason code and, where possible, an on-chain trace.
-
-Headline result:
-
-```text
-Classical key compromised: YES
-Unauthorized transfer: 0
-Private invoice exposed: 0
-Valid protected payment: still works
-```
-
-## 2:30–2:50 — Why it matters
-
-Show the architecture: encrypted input, agent proposal, policy kernel, receipt verifier.
-
-Say:
-
-> We are not proving that an AI always reasons correctly. We are proving that incorrect or compromised behavior cannot exceed the authority granted on-chain.
-
-## 2:50–3:00 — Close
-
-Show repository, verification command and testnet evidence.
-
-Final line:
-
-> Bound turns autonomous action into accountable action.
-
-## Demo rules
-
-- Use no fake transaction hashes.
-- Keep a recorded backup of the live flow.
-- If a network step fails, show the failure honestly and use a pre-recorded real transaction trace.
-- Do not spend more than 20 seconds explaining cryptographic theory.
-- Spend the most time on the attack and independent verification.
+Show the repository, the evidence map and the pnpm verify command.
+If the Diana RPC fails during the demo, show that status and use the
+recorded operator output and explorer block links.

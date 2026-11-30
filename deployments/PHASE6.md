@@ -23,3 +23,12 @@ matched its EVM hash to the proof.
 - [Recipient key enrollment](https://explore.qore.network/tx/803143DEB3478F74B00DBA0100527D3678F395719FE1DEA232764089EA812FC9)
 - [One-transaction agent authorization window](https://explore.qore.network/tx/DE2413F7E22D3E308B40E9CB39DAEB9BAA9B62AB87C509D70BCDABB628465A2D)
 - [Confirmed agent payment and matching EVM hash](https://explore.qore.network/tx/F2F59D6B09D107E434C6C521E4399B2FFFF6C599FA03E17EBEB840745A252659)
+
+## Phase 7 independent verification
+
+On November 30, 2026, the operator ran the read-only verifier against the
+EVM transaction above. It returned `VALID` with outcome `EXECUTED`, receipt
+ID 2, and block `10984438`.
+
+- On-chain commitment `0xa6c4525b2cc5c9ce2c830f2d714a3fdd0dfae6c92b142910101434c6e18cb24b`
+- Canonical export hash `0x3a81e0fef00235c00cb59d09a8976f96e0979ece9389f194c08daca241ea03e8`
