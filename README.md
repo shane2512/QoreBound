@@ -4,7 +4,7 @@
 payment intent. A QoreChain contract enforces the spending policy and anchors a receipt
 that an independent verifier can check.
 
-Phases 0–8 are complete. The Diana drill confirmed one BOUNDTEST payment after
+Phases 0-9 are complete. The Diana drill confirmed one BOUNDTEST payment after
 read-only policy checks, including rejection of classical-only authorization.
 See [Phase 8 results](tests/attacks/PHASE8.md#diana-proof) and the
 [phase status](docs/PHASE_STATUS.md).

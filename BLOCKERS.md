@@ -5,25 +5,7 @@ closed when the evidence exists in the repo or on testnet.
 
 ## Open
 
-### B-2 - Current runner cannot rerun all connection checks
-
-The offline network tests now use HTTP response fixtures without opening sockets.
-`pnpm test:live` still stopped in setup when Node could not resolve
-`api-testnet.qore.host` (`ENOTFOUND`). The operator's PowerShell reached Diana
-and confirmed the Phase 2 transaction, Phase 3 payment and Phase 6 agent payment.
-Both official Diana REST hosts still return `ENOTFOUND` from this runner.
-The operator also ran the live Phase 7 verifier successfully from PowerShell.
-See the [recorded verification](deployments/PHASE6.md#phase-7-independent-verification).
-The Phase 9 `pnpm verify --live` run repeated the DNS failure after the core
-checks passed. The operator's Phase 8 payment and live read-only checks are
-recorded in [the drill results](tests/attacks/PHASE8.md#diana-proof).
-
-### B-4 - Phase 9 clean-checkout verification pending
-
-The core checks pass in the existing checkout. A clean clone attempt stopped
-when Git for Windows could not start its shell in this runner (`0xC0000022`).
-Confirm the frozen install and core checks from a clean clone after committing
-the Phase 8 and Phase 9 changes, or use the configured CI job on that revision.
+None for the Phase 9 exit gate.
 
 ## Tracking items
 
@@ -35,6 +17,9 @@ the Phase 8 and Phase 9 changes, or use the configured CI job on that revision.
 2. **Faucet requires sign-in** (dashboard.qorechain.io/faucet, 100 QOR / 24 h / IP).
    Impact: submitting a new payment proof needs a funded test wallet. The core
    checks and public receipt verification need no funding.
+3. **Diana DNS in the sandbox runner.** The sandbox continues to report
+   `ENOTFOUND` for `api-testnet.qore.host`. Use a network-enabled shell for
+   `pnpm verify --live`. The operator verified this path from a clean checkout.
 
 ## Closed
 
@@ -43,7 +28,19 @@ the Phase 8 and Phase 9 changes, or use the configured CI job on that revision.
 The funded operator run confirmed the transaction at block `10981624` with a
 verified PQ signature. See [the confirmed receipt](deployments/PHASE2_TX.md).
 
+### B-2 - Live Diana verification reproduced
+
+The operator ran `pnpm verify --live` from a clean checkout on November 30,
+2026. All four live read-only tests passed and the public verifier returned
+`VALID` for Phase 8 receipt 3. The sandbox DNS limitation is tracked above.
+
 ### B-3 - Official QoreSeal is available
 
 The operator installed `@qorechain/qoreseal@0.1.0`. TypeScript can import the
 package, and the real QoreSeal envelope and request-flow tests passed.
+
+### B-4 - Phase 9 clean-checkout verification reproduced
+
+The operator cloned the committed repo with its pinned Foundry submodule,
+ran `pnpm install --frozen-lockfile`, and passed typechecking, lint, all 60
+TypeScript tests and all 26 Foundry tests with `pnpm verify`.

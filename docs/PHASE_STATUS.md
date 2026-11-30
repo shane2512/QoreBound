@@ -228,7 +228,7 @@ Next phase: Phase 9 - Evidence and reproducibility.
 
 ```text
 Phase: Phase 9 - Evidence and reproducibility
-Status: BLOCKED
+Status: COMPLETE
 Evidence:
 - pnpm verify passed typechecking, lint, 60 TypeScript tests and 26 Foundry
   tests in the current checkout. CI is configured to run the same core checks.
@@ -236,7 +236,9 @@ Evidence:
   addresses, versions and links to timestamped blocks. THREAT_MODEL.md sets
   out the trust assumptions and scope. README and the demo script distinguish
   live read-only checks from confirmed transactions.
-Open blockers: B-4, clean-checkout verification pending. B-2 also prevents
-this runner from completing the optional read-only Diana checks.
-Next phase: Phase 10 - Judge experience, after the Phase 9 exit gate passes.
+- The operator reproduced the core checks from a clean clone of 8d4b8c7
+  with the pinned Foundry submodule and frozen pnpm lockfile. The optional
+  live run passed all four read-only tests and verified receipt 3 as VALID.
+Open blockers: None for Phase 9 exit. Sandbox DNS remains a runner limitation.
+Next phase: Phase 10 - Judge experience.
 ```

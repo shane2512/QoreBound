@@ -23,3 +23,16 @@ comes from live read-only EVM calls. The positive payment has its own
 transaction and receipt.
 
 [Deployments](DEPLOYMENTS.md) · [Threat model and limitations](THREAT_MODEL.md)
+
+## Clean-checkout verification
+
+On November 30, 2026, the operator cloned revision `8d4b8c7` and its pinned
+Foundry submodule, installed from the frozen lockfile, and passed typechecking,
+lint, 60 TypeScript tests and 26 Foundry tests. `pnpm verify --live` also passed
+four Diana connection tests and returned `VALID` for receipt 3 in
+[block 11014708](https://explore.qore.network/block/11014708).
+
+| Receipt 3 verification | Value                                                                |
+| ---------------------- | -------------------------------------------------------------------- |
+| On-chain commitment    | `0xdd76f37236dad63e35b5bdb7fd16c75572ff2ad221d8cd023ef624ee5d2e7f80` |
+| Canonical export hash  | `0xfda8fd7898aa3951144ed43ec4b047406a08537c583682fa2ecbe727b1a01a29` |
