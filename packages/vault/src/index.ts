@@ -153,6 +153,30 @@ export class EncryptedVault {
     this.timer = setTimeout(() => this.lock(), idleMs);
   }
 
+  /** Trusted worker use only. The callback must recheck before committing an external side effect. */
+  async use<T>(operation: (bytes: Uint8Array, assertActive: () => void) => Promise<T>): Promise<T> {
+    const session = this.session;
+    const epoch = this.epoch;
+    const assertActive = () => {
+      if (
+        !session ||
+        this.epoch !== epoch ||
+        this.session !== session ||
+        session.deadline <= this.now()
+      )
+        throw new Error("Vault locked. Unlock it to continue.");
+    };
+    assertActive();
+    if ((await this.status()) !== "unlocked" || !session) throw new Error("Vault locked.");
+    const bytes = await decrypt(session.record, session.key);
+    try {
+      assertActive();
+      return await operation(bytes, assertActive);
+    } finally {
+      bytes.fill(0);
+    }
+  }
+
   lock() {
     this.epoch++;
     this.session = undefined;

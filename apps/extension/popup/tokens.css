@@ -1,0 +1,17 @@
+:root {
+  --paper: #f5f2eb;
+  --ink: #151917;
+  --surface: #252b28;
+  --ember: #ff854c;
+  --teal: #123e38;
+  --muted: #505b55;
+  --light-muted: #c3cdc7;
+  --line: #bfc4ba;
+  --success: #176044;
+  --danger: #a4322d;
+  --focus: #00685b;
+  --font: "Segoe UI", system-ui, sans-serif;
+  --radius: 16px;
+  --display: clamp(3.25rem, 6.5vw, 7rem);
+  --ease: 180ms ease-out;
+}

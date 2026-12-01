@@ -1,6 +1,6 @@
-import { getAddress, isAddressEqual, type Address, type Hex } from "viem";
-import { openConfidentialRequest } from "../dashboard/confidential-client.js";
-import { parseSealedRequest } from "../dashboard/request-wire.js";
+import { getAddress, type Address, type Hex } from "viem";
+import { openConfidentialRequest } from "../../packages/crypto-adapter/src/confidential-request.js";
+import { parseSealedRequest } from "../../packages/crypto-adapter/src/request-wire.js";
 import {
   normalizeRequestBinding,
   type RequestBinding,
@@ -17,6 +17,13 @@ import {
   type PolicyFields,
 } from "../../packages/policy-types/src/index.js";
 
+import {
+  matchesPaymentPolicy,
+  type Invoice,
+  type Supplier,
+} from "../../packages/policy-engine/src/index.js";
+export type { Supplier } from "../../packages/policy-engine/src/index.js";
+
 export const PAYABLE_TOOLS = [
   "read_encrypted_request",
   "lookup_supplier",
@@ -25,17 +32,6 @@ export const PAYABLE_TOOLS = [
   "submit_intent",
   "read_receipt",
 ] as const;
-
-export interface Supplier {
-  id: string;
-  recipient: Address;
-  asset: Address;
-}
-
-interface Invoice extends Supplier {
-  amount: string;
-  expiry: number;
-}
 
 export type Proposal =
   | { status: "PROPOSED"; intent: IntentFields; hash: Hex }
@@ -72,26 +68,8 @@ export function proposePayment(
   }
 
   const { amount, expiry, recipient, asset } = invoice;
-  if (
-    !Number.isSafeInteger(now) ||
-    binding.policyId !== policy.policyId.toLowerCase() ||
-    request.commitment !== policy.requestCommitment.toLowerCase() ||
-    !isAddressEqual(binding.recipient, policy.agentIdentity) ||
-    invoice.id !== supplier.id ||
-    !isAddressEqual(recipient, supplier.recipient) ||
-    !isAddressEqual(asset, supplier.asset) ||
-    !isAddressEqual(recipient, policy.recipient) ||
-    !isAddressEqual(asset, policy.asset) ||
-    !isAddressEqual(policy.target, policy.asset) ||
-    now < policy.startTime ||
-    expiry < now ||
-    expiry > binding.expiry ||
-    expiry > policy.expiry ||
-    BigInt(amount) > BigInt(policy.maxAmount) ||
-    (policy.budget !== null && BigInt(amount) > BigInt(policy.budget))
-  ) {
+  if (!matchesPaymentPolicy(invoice, supplier, policy, binding, request.commitment, now))
     return { status: "REJECTED", reason: "POLICY_MISMATCH" };
-  }
 
   const intent: IntentFields = {
     kernelAddress: getAddress(kernel),

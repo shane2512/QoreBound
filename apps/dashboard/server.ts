@@ -9,6 +9,16 @@ import { createRequestStore } from "./request-store.js";
 import { MAX_REQUEST_BODY_BYTES, REQUESTS_PATH } from "./request-wire.js";
 
 const requestStore = createRequestStore();
+const publicFiles = new Map([
+  ["/demo-dapp.css", ["../demo-dapp/demo.css", "text/css"]],
+  ["/", ["./landing.html", "text/html"]],
+  ["/landing.css", ["./landing.css", "text/css"]],
+  ["/vendor/gsap.min.js", ["./vendor/gsap.min.js", "text/javascript"]],
+  ["/landing.js", ["./landing.js", "text/javascript"]],
+  ["/tokens.css", ["../extension/popup/tokens.css", "text/css"]],
+  ["/wallet-guide", ["../extension/README.md", "text/plain"]],
+  ["/security", ["../../SECURITY.md", "text/plain"]],
+]);
 const [styles, consumerStyles, consumerSource] = await Promise.all([
   readFile(new URL("./dashboard.css", import.meta.url)),
   readFile(new URL("./consumer.css", import.meta.url)),
@@ -35,6 +45,52 @@ if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error("Invali
 
 const server = createServer(async (request, response) => {
   const path = request.url ?? "";
+  const file = publicFiles.get(path.split("?")[0]);
+  if (request.method === "GET" && file) {
+    try {
+      const body = await readFile(new URL(file[0], import.meta.url));
+      response
+        .writeHead(200, {
+          "Content-Type": file[1] + "; charset=utf-8",
+          "Content-Security-Policy":
+            "default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'",
+          "X-Content-Type-Options": "nosniff",
+        })
+        .end(body);
+    } catch {
+      response.writeHead(500).end("Could not load this resource.");
+    }
+    return;
+  }
+  if (request.method === "GET" && (path === "/demo-dapp" || path === "/demo-dapp.js")) {
+    const page = path === "/demo-dapp";
+    let body: string;
+    try {
+      const source = await readFile(
+        new URL(page ? "../demo-dapp/index.html" : "../demo-dapp/client.ts", import.meta.url),
+        "utf8",
+      );
+      body = page
+        ? source
+        : ts.transpileModule(source, {
+            compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+          }).outputText;
+    } catch {
+      response
+        .writeHead(500, { "Cache-Control": "no-store" })
+        .end("The local demo could not load.");
+      return;
+    }
+    response
+      .writeHead(200, {
+        "Content-Type": page ? "text/html; charset=utf-8" : "text/javascript; charset=utf-8",
+        "Content-Security-Policy":
+          "default-src 'none'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'",
+        "Cache-Control": "no-store",
+      })
+      .end(body);
+    return;
+  }
   const transactionMatch = /^\/api\/(receipt|transaction)\/(0x[0-9a-fA-F]{64})$/.exec(path);
   if (
     (request.method === "POST" && path === "/api/payment") ||
@@ -105,7 +161,7 @@ const server = createServer(async (request, response) => {
       .end(consumerScript);
     return;
   }
-  if (request.method !== "GET" || !["/", "/judge", "/verify", "/network"].includes(path)) {
+  if (request.method !== "GET" || !["/payments", "/judge", "/verify", "/network"].includes(path)) {
     response.writeHead(404).end();
     return;
   }
@@ -116,7 +172,7 @@ const server = createServer(async (request, response) => {
       : {
           status: 200,
           html:
-            path === "/"
+            path === "/payments"
               ? consumerPage()
               : judgePage(path === "/verify" ? await verifyRecordedReceipt() : undefined),
         };

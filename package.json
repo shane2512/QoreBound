@@ -26,6 +26,7 @@
     "phase3:deploy": "tsx --env-file=.env scripts/phase3-testnet.ts deploy",
     "phase3:prove": "tsx --env-file=.env scripts/phase3-testnet.ts prove",
     "phase6:prove": "tsx --env-file=.env scripts/phase3-testnet.ts agent",
+    "phase6:prepare-kernel": "tsx --env-file=.env scripts/phase3-testnet.ts prepare",
     "phase8:account": "tsx scripts/account-init.ts phase8",
     "phase8:prove": "tsx --env-file=.env.phase8 scripts/phase3-testnet.ts regression",
     "account:init": "tsx scripts/account-init.ts"
@@ -33,6 +34,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.2",
     "@types/node": "^24.10.9",
+    "esbuild": "0.28.2",
     "eslint": "^9.39.2",
     "prettier": "^3.8.1",
     "tsx": "^4.23.15",

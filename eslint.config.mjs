@@ -6,6 +6,8 @@ export default tseslint.config(
     ignores: [
       "**/dist/**",
       "**/node_modules/**",
+      "apps/dashboard/vendor/**",
+      "apps/extension/popup/vendor/qr.min.js",
       "**/out/**",
       "**/cache/**",
       "**/broadcast/**",

@@ -2,18 +2,260 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>QoreBound</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>QoreBound Wallet</title>
     <link rel="stylesheet" href="./wallet.css" />
     <script type="module" src="./index.js"></script>
   </head>
   <body>
     <main>
-      <p class="network">Diana testnet</p>
-      <h1>QoreBound</h1>
-      <p id="status" role="status">Checking local vault…</p>
-      <button id="lock" type="button" disabled>Lock wallet</button>
-      <a href="../options/index.html" target="_blank" rel="noopener">Vault settings</a>
+      <header class="identity">
+        <div class="crest" aria-hidden="true">Q</div>
+        <div>
+          <h1>QoreBound</h1>
+          <span id="account-name">Local wallet</span>
+        </div>
+        <small>Diana testnet</small>
+      </header>
+      <section class="lock-cover" id="lock-cover" aria-labelledby="lock-title" hidden>
+        <span>Diana wallet</span>
+        <h2 id="lock-title">Unlock<br />your wallet.</h2>
+        <p>Your keys are encrypted on this device.</p>
+      </section>
+      <p id="status" role="status">Checking local vault.</p>
+      <div id="access" hidden>
+        <div class="vault-object" aria-hidden="true"><i></i></div>
+        <h2 id="access-title">Wallet welcome.</h2>
+        <p>Your encrypted wallet for Diana testnet payments.</p>
+        <div id="welcome-actions">
+          <button data-access="create">Create new wallet ↗</button
+          ><button data-access="import">Import wallet ↙</button>
+        </div>
+      </div>
+      <div id="entry">
+        <form id="vault-form" hidden>
+          <label
+            >Wallet password<input
+              id="password"
+              type="password"
+              minlength="12"
+              maxlength="1024"
+              required
+          /></label>
+          <label id="phrase-field" hidden
+            >Disposable recovery phrase<textarea
+              id="phrase"
+              maxlength="512"
+              autocomplete="off"
+            ></textarea>
+          </label>
+          <p class="hint">
+            Use this wallet only with test funds. Your password stays on this device.
+          </p>
+          <button id="create" data-vault="create">Create wallet</button>
+          <button id="import" data-vault="import">Import wallet</button>
+          <button id="unlock" data-vault="unlock">Unlock</button>
+        </form>
+        <button id="access-back" type="button" hidden>Back to welcome</button>
+      </div>
+      <section id="recovery" hidden>
+        <h2>Save your recovery phrase</h2>
+        <p>Store this privately. It is displayed once for this wallet.</p>
+        <ol id="recovery-phrase" aria-label="Recovery words"></ol>
+        <button id="hide-recovery" type="button">I saved it</button>
+      </section>
+      <section id="wallet" hidden>
+        <div data-page="Home">
+          <div class="portfolio">
+            <small>Available balance</small>
+            <h2 id="balance">Balance unavailable</h2>
+            <div class="tiles">
+              <button id="jump-send" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg
+                >Send</button
+              ><button id="jump-receive">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7 7 17M15 17H7V9" /></svg
+                >Receive</button
+              ><button data-go="Agents">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6" /></svg
+                >Agents
+              </button>
+            </div>
+          </div>
+          <button class="row" data-go="Protection">
+            <strong>Protection</strong><span>Signing status and account checks</span></button
+          ><button class="row" data-go="Activity">
+            <strong>Activity</strong><span>Latest transaction and receipt</span>
+          </button>
+        </div>
+        <div data-page="Send" hidden>
+          <button data-go="Home" class="back">← Home</button>
+          <form id="send" hidden>
+            <h2>Send QOR</h2>
+            <div id="recipient-step">
+              <label>Recipient address<input id="recipient" required autocomplete="off" /></label
+              ><button type="button" id="to-amount">Continue →</button>
+            </div>
+            <div id="amount-step" hidden>
+              <button type="button" id="edit-recipient" class="back">← Recipient</button
+              ><label
+                >Amount in QOR<input id="amount" inputmode="decimal" required autocomplete="off"
+              /></label>
+              <div id="keypad" aria-label="Amount keypad"></div>
+              <button>Review payment</button>
+            </div>
+          </form>
+        </div>
+        <div data-page="Receive" hidden>
+          <button data-go="Home" class="back">← Home</button>
+          <h2>Receive QOR</h2>
+          <canvas
+            id="receive-code"
+            role="img"
+            aria-label="QR code for your Diana receiving address"
+            hidden
+          ></canvas>
+          <p>Your Diana address</p>
+          <p id="copy-result" role="status"></p>
+          <output id="address"></output><button id="copy" disabled>Copy address</button
+          ><a href="https://dashboard.qorechain.io/faucet" target="_blank" rel="noopener"
+            >Diana faucet ↗</a
+          >
+        </div>
+        <div data-page="Activity" hidden>
+          <h2>Activity</h2>
+          <p id="empty-activity">No transaction recorded in this wallet.</p>
+          <div id="activity-slot"></div>
+        </div>
+        <div data-page="Agents" hidden>
+          <h2>Agents</h2>
+          <p id="agent-help">
+            Connect and approve the demo site to give its agent a payment permission.
+          </p>
+          <details id="agent" hidden>
+            <summary>Agent proposal</summary>
+            <p>Allow the connected demo to propose one QOR payment in the next 10 minutes.</p>
+            <form id="agent-form">
+              <label for="agent-recipient">Allowed recipient</label>
+              <input id="agent-recipient" maxlength="42" required />
+              <label for="agent-amount">Maximum payment in QOR</label>
+              <input id="agent-amount" inputmode="decimal" required />
+              <button>Create proposal capability</button>
+            </form>
+            <p id="agent-status" role="status"></p>
+            <button id="agent-open" type="button" hidden>Open payment review</button>
+            <label id="agent-id-label" for="agent-id" hidden
+              >Capability ID to share with the demo</label
+            >
+            <input id="agent-id" readonly hidden />
+            <button id="agent-revoke" type="button" hidden>Revoke capability</button>
+          </details>
+          <details id="kernel">
+            <summary>On-chain test-token proposal</summary>
+            <form id="kernel-form">
+              <label for="kernel-data">Signed BOUNDTEST proposal</label>
+              <textarea id="kernel-data" maxlength="14000" required spellcheck="false"></textarea>
+              <button>Review on Diana</button>
+            </form>
+            <div id="kernel-review" hidden>
+              <p id="kernel-preview"></p>
+              <button id="kernel-confirm" type="button">Approve and relay</button>
+            </div>
+            <div id="kernel-activity" hidden>
+              <p id="kernel-outcome" role="status"></p>
+              <a id="kernel-window-link" target="_blank" rel="noopener"
+                >View authorization window</a
+              >
+              <a id="kernel-tx-link" target="_blank" rel="noopener" hidden
+                >View payment transaction</a
+              >
+              <button id="kernel-receipt" type="button">Check kernel receipt</button>
+            </div>
+          </details>
+        </div>
+        <div data-page="Protection" hidden>
+          <h2>Protection</h2>
+          <small>Post-quantum registration</small>
+          <p id="pq">Checking Diana registration.</p>
+          <button id="register" hidden>Review key registration</button>
+          <div id="site-slot"></div>
+        </div>
+        <div data-page="Settings" hidden>
+          <h2>Settings</h2>
+          <small>Network</small>
+          <p>QoreChain · Diana testnet</p>
+          <button id="refresh">Refresh wallet</button><button id="lock">Lock wallet</button>
+          <p class="build-label" id="settings-build"></p>
+        </div>
+      </section>
+      <dialog id="review" aria-labelledby="review-title">
+        <small id="review-stage">Transaction review</small>
+        <h2 id="review-title">Review on Diana</h2>
+        <p id="preview"></p>
+        <dl class="review-ledger">
+          <div>
+            <dt>Network</dt>
+            <dd id="review-chain"></dd>
+          </div>
+          <div>
+            <dt>Fee</dt>
+            <dd id="review-fee"></dd>
+          </div>
+        </dl>
+        <button id="continue-sign" type="button">Continue to signing</button
+        ><button id="confirm" type="button" hidden>Sign and submit</button>
+        <button id="cancel" type="button">Cancel</button>
+      </dialog>
+      <button id="reload-payment" hidden>Refresh review</button
+      ><button id="decline-payment" hidden>Decline request</button>
+      <section id="activity" hidden>
+        <small>Diana receipt</small>
+        <h2 id="receipt-heading">Latest transaction</h2>
+        <p id="outcome"></p>
+        <a id="explorer" target="_blank" rel="noopener">View in explorer</a>
+        <button id="check" type="button">Check confirmation</button>
+      </section>
+      <details id="site">
+        <summary>Connected sites</summary>
+        <p id="site-origin"></p>
+        <p id="site-status" role="status"></p>
+        <button id="site-approve" type="button" hidden>Approve address access</button>
+        <button id="site-revoke" type="button" hidden>Disconnect site</button>
+      </details>
+      <section id="processing" role="status" hidden>
+        <small>Transaction</small>
+        <h2>Submitting to Diana</h2>
+        <p>Waiting for the network response.</p>
+      </section>
+      <p id="error" role="alert"></p>
+      <p class="build-label" id="entry-build"></p>
     </main>
+    <nav id="dock" aria-label="Wallet navigation" hidden>
+      <button data-go="Home" title="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-5H9v5H4z" /></svg
+        ><span>Home</span>
+      </button>
+      <button data-go="Activity" title="Activity">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2" /></svg
+        ><span>Activity</span>
+      </button>
+      <button data-go="Agents" title="Agents">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6" /></svg
+        ><span>Agents</span>
+      </button>
+      <button data-go="Protection" title="Protection">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6zM8.5 12l2.5 2.5 4.5-5" /></svg
+        ><span>Protection</span>
+      </button>
+      <button data-go="Settings" title="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" /></svg
+        ><span>Settings</span>
+      </button>
+    </nav>
   </body>
 </html>

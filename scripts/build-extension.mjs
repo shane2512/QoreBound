@@ -14,7 +14,35 @@ if (result.status !== 0) process.exit(result.status ?? 1);
 
 const app = "apps/extension";
 const dist = "dist/extension";
-for (const file of ["popup/index.html", "popup/wallet.css", "options/index.html"]) {
+// tsx already installs this same pinned bundler in older local checkouts.
+const esbuild = require(require.resolve("esbuild", { paths: [".", require.resolve("tsx")] }));
+esbuild.buildSync({
+  entryPoints: [`${app}/background/index.ts`],
+  outfile: `${dist}/${app}/background/index.js`,
+  bundle: true,
+  platform: "browser",
+  format: "esm",
+  target: "chrome102",
+  minify: true,
+});
+esbuild.buildSync({
+  entryPoints: [`${app}/content/demo-site.ts`],
+  outfile: `${dist}/${app}/content/demo-site.js`,
+  bundle: true,
+  platform: "browser",
+  format: "iife",
+  target: "chrome102",
+  minify: true,
+});
+for (const file of [
+  "popup/index.html",
+  "popup/wallet.css",
+  "popup/vendor/qr.min.js",
+  "popup/vendor/LICENSE",
+  "popup/tokens.css",
+  "options/index.html",
+  "options/redirect.js",
+]) {
   const target = `${dist}/${app}/${file}`;
   mkdirSync(dirname(target), { recursive: true });
   copyFileSync(`${app}/${file}`, target);

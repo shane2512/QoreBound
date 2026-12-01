@@ -1,0 +1,97 @@
+:root {
+  color: #f1f2ec;
+  background: #1b1e1c;
+  font:
+    16px/1.5 "Segoe UI",
+    Arial,
+    sans-serif;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  width: min(100%, 720px);
+  margin: auto;
+  padding: clamp(12px, 4vw, 32px);
+}
+.heading,
+.card {
+  padding: clamp(18px, 5vw, 36px);
+  border-radius: 14px;
+}
+.heading {
+  color: #17231f;
+  background:
+    radial-gradient(ellipse at 99% -25%, #183a32 14%, #f79d63 39%, transparent 69%), #dce2db;
+}
+.heading a,
+.heading small {
+  color: inherit;
+}
+.heading small {
+  float: right;
+}
+h1,
+h2 {
+  margin: 0.65em 0 0.25em;
+  line-height: 1;
+  font-weight: 550;
+  letter-spacing: -0.07em;
+}
+h1 {
+  font-size: clamp(2.5rem, 8vw, 4.2rem);
+}
+p {
+  margin: 0.55em 0;
+}
+.card {
+  margin-top: 10px;
+  border: 1px solid #515d53;
+  background: #252c28;
+}
+label {
+  display: block;
+  margin-top: 1rem;
+}
+button,
+input {
+  font: inherit;
+  min-height: 44px;
+}
+input {
+  width: 100%;
+  color: inherit;
+  background: #181e1a;
+  border: 1px solid #768479;
+  border-radius: 5px;
+  padding: 0.6rem 0.75rem;
+}
+button {
+  border: 0;
+  border-radius: 6px;
+  padding: 0.55rem 1rem;
+  color: #18231d;
+  background: #e1e9df;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+input + button {
+  margin-top: 1rem;
+}
+a {
+  color: #bde8c9;
+}
+p[role="status"] {
+  overflow-wrap: anywhere;
+}
+:focus-visible {
+  outline: 3px solid #ffae75;
+  outline-offset: 3px;
+}

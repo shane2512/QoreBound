@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>QoreBound | The Diana wallet</title>
+    <link rel="stylesheet" href="./landing.css" />
+    <script defer src="./vendor/gsap.min.js"></script>
+    <script defer src="./landing.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="ticker" aria-hidden="true" data-loop="Diana testnet wallet is open"></div>
+    <header>
+      <a class="logo" href="#top" aria-label="QoreBound home">Q</a>
+      <nav aria-label="Main">
+        <a href="#story">How it works</a><a href="#firewall">Firewall</a><a href="#agents">Agents</a
+        ><a href="#security">Security</a><a href="/judge">Evidence</a
+        ><a href="/wallet-guide">Guide</a>
+      </nav>
+      <button class="plus" type="button" aria-label="Show menu" aria-expanded="true">+</button>
+      <a class="pill dark" href="#welcome">Create wallet</a>
+    </header>
+
+    <main id="main">
+      <section class="panel hero" id="top">
+        <svg
+          class="tube"
+          viewBox="0 0 1200 700"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffb489" />
+              <stop offset=".45" stop-color="#f27d46" />
+              <stop offset="1" stop-color="#17302d" />
+            </linearGradient>
+            <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="16" />
+            </filter>
+            <clipPath id="body">
+              <path id="shape" />
+            </clipPath>
+          </defs>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path class="pipe" stroke="url(#skin)" stroke-width="150" />
+            <path
+              class="pipe shade"
+              stroke="#17302d"
+              stroke-width="46"
+              filter="url(#soft)"
+              opacity=".55"
+            />
+            <path
+              class="pipe shine"
+              stroke="#ffe2d1"
+              stroke-width="18"
+              filter="url(#soft)"
+              opacity=".55"
+            />
+          </g>
+        </svg>
+        <h1 class="wordmark" aria-label="QoreBound">QOREBOUND</h1>
+        <i class="sticker s-key" data-depth="30" aria-hidden="true"></i>
+        <i class="sticker s-coin" data-depth="-45" aria-hidden="true">Q</i>
+        <i class="sticker s-shield" data-depth="55" aria-hidden="true">✓</i>
+        <i class="sticker s-card" data-depth="-25" aria-hidden="true"></i>
+        <p class="tagline" data-words="load">Your wallet understands before you sign.</p>
+        <div class="buttons">
+          <a class="pill line" href="#welcome">Create wallet</a
+          ><a class="pill line" href="/demo-dapp">Open demo ↗</a>
+        </div>
+      </section>
+
+      <section class="fan" aria-label="Wallet screens, demo data">
+        <div class="fan-stage">
+          <svg class="tube behind" viewBox="0 0 1200 700" aria-hidden="true">
+            <path
+              d="M120 120C80 520 420 640 640 560S1120 330 1090 60"
+              fill="none"
+              stroke="url(#skin)"
+              stroke-width="170"
+              stroke-linecap="round"
+            />
+          </svg>
+          <div class="phone left">
+            <div class="screen light-screen">
+              <small>Diana account · Demo</small>
+              <p class="bal">25<span>.00 QOR</span></p>
+              <div class="trio">
+                <b>↗<small>Send</small></b
+                ><b>↙<small>Receive</small></b
+                ><b>⊞<small>Agents</small></b>
+              </div>
+              <div class="line-row"><strong>Protection</strong><span>Signing checks</span></div>
+              <div class="line-row"><strong>Activity</strong><span>Latest receipt</span></div>
+            </div>
+          </div>
+          <div class="phone right">
+            <div class="screen dark-screen">
+              <small>Payment review · Demo</small>
+              <p class="bal">8<span>.00 QOR</span></p>
+              <div class="line-row">
+                <strong>Electricity</strong><span>Approved recipient</span>
+              </div>
+              <div class="line-row"><strong>10 QOR</strong><span>Per-payment limit</span></div>
+              <div class="keys">
+                <i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>.</i
+                ><i>0</i><i>←</i>
+              </div>
+              <b class="cta">Review and sign</b>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel mist allin">
+        <h2 class="mega" data-letters>
+          <span>All <i class="chip coin">Q</i> <em>your rules</em></span>
+          <span>All in <i class="chip tag">Diana</i></span>
+          <span><em>one wallet</em> <i class="chip tick">✓</i></span>
+        </h2>
+      </section>
+
+      <section class="panel paper features" id="story">
+        <h2 class="lead" data-words>From rule to receipt.</h2>
+        <article class="feature">
+          <div class="art teal" data-parallax>
+            <i class="disc">Q</i><i class="disc">Q</i><i class="disc">Q</i><i class="disc">Q</i
+            ><i class="disc">Q</i><i class="disc">Q</i><i class="disc">Q</i>
+          </div>
+          <div>
+            <h3 data-letters>Set<br />the rule</h3>
+            <p>
+              Give an agent a job: one recipient, one spending limit, ten minutes. Nothing wider.
+            </p>
+            <a class="pill dark" href="#agents">See permissions ↗</a>
+          </div>
+        </article>
+        <article class="feature">
+          <div class="art ember" data-parallax>
+            <div class="mock">
+              <small>Agent proposal</small><strong>8.00 QOR</strong><span>Bill Assistant</span
+              ><b>Pay electricity</b>
+            </div>
+          </div>
+          <div>
+            <h3 data-letters>Agent<br /><em>proposes</em></h3>
+            <p>The agent can only ask. Every request comes back to your wallet for review.</p>
+          </div>
+        </article>
+        <article class="feature">
+          <div class="art mint" data-parallax>
+            <div class="mock">
+              <small>Wallet check</small><strong>Within limit</strong><span>Recipient matches</span
+              ><b>You sign</b>
+            </div>
+          </div>
+          <div>
+            <h3 data-letters>Wallet checks.<br /><em>You sign.</em></h3>
+            <p>
+              Recipient and amount are compared against the permission before a signature exists.
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel paper carousel">
+        <h2 class="lead" data-words>Agent payments, with none of the blank cheques.</h2>
+        <div class="belt" data-belt>
+          <article class="card ember">
+            <h3>Keys stay<br />local</h3>
+            <i class="s-key"></i>
+          </article>
+          <article class="card teal">
+            <h3>Limits that<br />hold</h3>
+            <i class="chip tick">✓</i>
+          </article>
+          <article class="card mist">
+            <h3>Revoke any<br />time</h3>
+            <i class="chip coin">×</i>
+          </article>
+          <article class="card ink">
+            <h3>Read before<br />you sign</h3>
+            <i class="s-card"></i>
+          </article>
+        </div>
+      </section>
+
+      <section class="wall" aria-label="Get QoreBound">
+        <div class="tiles-row" data-wall="-1"></div>
+        <div class="tiles-row" data-wall="1"></div>
+        <i class="sticker s-key" aria-hidden="true"></i>
+        <i class="sticker s-coin" aria-hidden="true">Q</i>
+        <i class="sticker s-card" aria-hidden="true"></i>
+      </section>
+
+      <section class="panel paper firewall" id="firewall">
+        <div>
+          <h2 class="mega small" data-letters>Catch<br /><em>the change.</em></h2>
+          <p>Compare a payment against its approved recipient and limit before signing. Try it.</p>
+          <button class="pill dark" type="button" id="blocked">See blocked example ↗</button>
+        </div>
+        <form class="terminal" data-rise>
+          <small>Local simulation · Diana</small>
+          <h3>Payment review</h3>
+          <fieldset id="recipient">
+            <legend>Pay to</legend>
+            <label
+              ><input type="radio" name="payee" value="Electricity Provider" checked />Electricity
+              Provider</label
+            ><label><input type="radio" name="payee" value="Unknown wallet" />Unknown wallet</label>
+          </fieldset>
+          <label
+            >Amount in QOR<input id="value" type="number" min=".000001" step=".000001" value="8"
+          /></label>
+          <output id="result" aria-live="polite"></output>
+        </form>
+      </section>
+
+      <section class="panel paper reach">
+        <h2 class="lead" data-words>QoreBound is always within reach</h2>
+        <div class="tabs" role="tablist" aria-label="Surfaces">
+          <i class="thumb" aria-hidden="true"></i>
+          <button role="tab" id="t0" aria-controls="p0" aria-selected="true">Extension</button
+          ><button role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1">
+            Demo dApp</button
+          ><button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">
+            Evidence
+          </button>
+        </div>
+        <div class="feature" role="tabpanel" id="p0" aria-labelledby="t0">
+          <div class="art ember">
+            <div class="mock">
+              <small>Toolbar wallet</small><strong>25.00 QOR</strong><span>Demo balance</span
+              ><b>Send · Receive</b>
+            </div>
+          </div>
+          <div>
+            <h3>Browser<br /><em>extension</em></h3>
+            <p>An encrypted local vault with Diana’s hybrid signing path for native transfers.</p>
+            <a class="pill dark" href="#welcome">Get started ↗</a>
+          </div>
+        </div>
+        <div class="feature" role="tabpanel" id="p1" aria-labelledby="t1" hidden>
+          <div class="art teal">
+            <div class="mock">
+              <small>Demo site</small><strong>Bill Assistant</strong
+              ><span>Proposes one payment</span><b>Connect</b>
+            </div>
+          </div>
+          <div>
+            <h3>Demo<br /><em>dApp</em></h3>
+            <p>Connect a local demo site and watch its agent ask your wallet for permission.</p>
+            <a class="pill dark" href="/demo-dapp">Open demo ↗</a>
+          </div>
+        </div>
+        <div class="feature" role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+          <div class="art mint">
+            <div class="mock">
+              <small>Diana receipt</small><strong>Recorded</strong><span>Testnet evidence</span
+              ><b>Verify</b>
+            </div>
+          </div>
+          <div>
+            <h3>Recorded<br /><em>evidence</em></h3>
+            <p>Inspect the recorded Diana testnet transactions and verify a receipt yourself.</p>
+            <a class="pill dark" href="/judge">View evidence ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="deck panel paper">
+        <div class="deck-stage">
+          <div class="deck-title">
+            <h2 class="mega small" data-letters>Don’t<br />trust us?<br /><em>Check.</em></h2>
+            <i class="chip coin">Q</i>
+          </div>
+          <div class="deck-track">
+            <article class="card ember">
+              <h3>Checked before signing</h3>
+              <i class="chip tick">✓</i>
+            </article>
+            <article class="card paper">
+              <h4>Your password</h4>
+              <p>Your vault is encrypted and your password stays on this device.</p>
+              <small>Local vault</small>
+            </article>
+            <article class="card teal">
+              <h4>Your recipient</h4>
+              <p>An agent capability names exactly one address. Anything else is refused.</p>
+              <small>Agent permissions</small>
+            </article>
+            <article class="card mist">
+              <h4>Your limit</h4>
+              <p>Proposals above the maximum payment never reach the signing step.</p>
+              <small>Spending cap</small>
+            </article>
+            <article class="card ink">
+              <h4>Your receipt</h4>
+              <p>Confirmation comes from Diana, not from the page that asked.</p>
+              <small>Authoritative status</small>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel paper trio-cards" id="agents">
+        <h2 class="lead" data-words>Delegate with limits. Not on faith.</h2>
+        <div class="three" data-deal>
+          <article class="card ember">
+            <h3>For<br />everyday use</h3>
+            <a class="pill dark" href="#welcome">Create wallet</a>
+          </article>
+          <article class="card mist">
+            <h3>Bill<br />Assistant</h3>
+            <details>
+              <summary class="pill dark">Sample permission</summary>
+              <p>
+                May request up to 10 QOR for the electricity provider. Each request needs your
+                approval.
+              </p>
+            </details>
+          </article>
+          <article class="card teal">
+            <h3>For<br />developers</h3>
+            <a class="pill dark" href="/demo-dapp">Try the dApp</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="connect">
+        <h2 class="lead" data-words>What your wallet looks at</h2>
+        <div class="glyphs" data-loop-row="-1">
+          <b>Recipient</b><b>Amount</b><b>Fee</b><b>Network</b><b>Expiry</b><b>Origin</b>
+        </div>
+        <div class="glyphs" data-loop-row="1">
+          <b>Policy</b><b>Budget</b><b>Signature</b><b>Receipt</b><b>Nonce</b><b>Window</b>
+        </div>
+      </section>
+
+      <section class="slider" id="security" aria-roledescription="carousel" aria-label="Security">
+        <h2 class="over">Safety is built in</h2>
+        <div class="slides">
+          <article class="slide mint-bg">
+            <h3>Your keys stay local</h3>
+            <p>The extension encrypts your vault on this device.</p>
+            <i class="s-key big"></i>
+          </article>
+          <article class="slide ember-bg">
+            <h3>Hybrid signing</h3>
+            <p>Native transfers use Diana’s hybrid ECDSA and ML-DSA-87 path.</p>
+            <i class="chip coin big">Q</i>
+          </article>
+          <article class="slide mist-bg">
+            <h3>Locked means locked</h3>
+            <p>Site access ends when the wallet locks.</p>
+            <i class="s-lock"></i>
+          </article>
+          <article class="slide teal-bg">
+            <h3>Testnet, honestly</h3>
+            <p>Use test funds only. Check registration status before approving.</p>
+            <i class="chip tick big">✓</i>
+          </article>
+        </div>
+        <button class="round prev" type="button" aria-label="Previous slide">‹</button
+        ><button class="round next" type="button" aria-label="Next slide">›</button>
+        <div class="dots"></div>
+        <a class="pill dark more" href="/security">Read security details ↗</a>
+      </section>
+
+      <section class="panel paper joins">
+        <div>
+          <h2 class="lead" data-words>Every request gets the same questions</h2>
+          <a class="pill dark" href="/wallet-guide">Read the guide ↗</a>
+        </div>
+        <div class="ladder" aria-label="Wallet checks">
+          <ul>
+            <li>Who is asking?</li>
+            <li class="ember">Who gets paid?</li>
+            <li class="teal">How much?</li>
+            <li class="mint">What is the fee?</li>
+            <li class="mist">Which network?</li>
+            <li>Still valid?</li>
+            <li class="ink">Did it confirm?</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="closing" id="welcome">
+        <div class="big-card mist">
+          <h2 data-letters>Open your<br /><em>wallet</em></h2>
+          <p>Chrome extension for Diana testnet.</p>
+          <button class="pill dark" type="button" id="onboard">Create QoreBound wallet ↗</button>
+        </div>
+        <div class="big-card ember">
+          <h2 data-letters>Just<br /><em>looking?</em></h2>
+          <p>Walk through an agent payment on the local demo.</p>
+          <a class="pill dark" href="/demo-dapp">Try demo ↗</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="tiles-row" data-wall="-1"></div>
+      <div class="foot-grid">
+        <a class="square" href="/demo-dapp">Demo</a><a class="square" href="/judge">Proof</a
+        ><a class="square" href="/security">Safety</a
+        ><a class="square" href="/wallet-guide">Docs</a>
+        <div class="foot-card">
+          <p>Set the limit.<br /><em>Then let it ask.</em></p>
+          <nav aria-label="Footer">
+            <a href="#top">Home</a><a href="#story">How it works</a><a href="#firewall">Firewall</a
+            ><a href="#agents">Agents</a><a href="#security">Security</a>
+          </nav>
+          <small>QoreBound · Diana testnet</small>
+        </div>
+      </div>
+    </footer>
+
+    <div class="warp" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <dialog id="setup" aria-labelledby="setup-title">
+      <small>Diana testnet</small>
+      <h2 id="setup-title">Wallet welcome.</h2>
+      <ol>
+        <li>Build the extension with <code>npm run extension:build</code>.</li>
+        <li>
+          Open <code>chrome://extensions</code>, enable Developer mode and load
+          <code>dist/extension</code>.
+        </li>
+        <li>Open QoreBound in the toolbar to create or import your testnet wallet.</li>
+      </ol>
+      <form method="dialog"><button class="pill dark">Done</button></form>
+    </dialog>
+  </body>
+</html>

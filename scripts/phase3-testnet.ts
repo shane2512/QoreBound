@@ -1,5 +1,7 @@
 import { randomBytes } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { evmAccountFromPrivateKey, qorechainTestnet } from "@qorechain/evm";
 import { evmWindowCost } from "@qorechain/evm/window";
 import { closeEvmWindowMsg, openEvmWindowMsg } from "@qorechain/sdk";
@@ -48,6 +50,7 @@ import {
   type PolicyFields,
   type RejectionCode,
 } from "../packages/policy-types/src/index.js";
+import { kernelAbi } from "../packages/policy-types/src/kernel-abi.js";
 
 // Official Diana faucet fUSD contract, also checked via symbol() and balanceOf().
 const FUSD = getAddress("0x97143B771D34ddb9130b807b135Ae675A5a963CA");
@@ -58,10 +61,12 @@ const DIANA_DEPLOYER = "0x2aA98a42aea864c6Ed20b2b682b1158d7A04c395";
 async function main(): Promise<void> {
   const [mode, deployedHash, tokenHash, extra] = process.argv.slice(2);
   const regression = mode === "regression";
+  const prepare = mode === "prepare";
   if (
     extra !== undefined ||
     !(
       (mode === "deploy" && deployedHash === undefined) ||
+      (prepare && deployedHash === undefined && tokenHash === undefined) ||
       (regression &&
         (deployedHash === undefined || /^0x[0-9a-f]{64}$/i.test(deployedHash)) &&
         tokenHash === undefined) ||
@@ -72,7 +77,7 @@ async function main(): Promise<void> {
     )
   ) {
     throw new Error(
-      "Use phase3:deploy, phase3:prove, phase6:prove or phase8:prove [test token deployment hash]",
+      "Use phase3:deploy, phase3:prove, phase6:prove, phase6:prepare-kernel or phase8:prove [test token deployment hash]",
     );
   }
 
@@ -213,10 +218,10 @@ async function main(): Promise<void> {
   }
 
   const kernel = await verifiedDeployment(
-    regression ? DIANA_DEPLOYMENT_HASH : (deployedHash as Hash),
+    regression || prepare ? DIANA_DEPLOYMENT_HASH : (deployedHash as Hash),
     kernelArtifact.bytecode,
     "kernel",
-    regression ? DIANA_DEPLOYER : ownerKey.address,
+    regression || prepare ? DIANA_DEPLOYER : ownerKey.address,
   );
   const registry = await readAddress(kernel, kernelArtifact.abi, "registry");
   const registryKernel = await readAddress(registry, registryArtifact.abi, "kernel");
@@ -224,7 +229,7 @@ async function main(): Promise<void> {
     throw new Error("Registry is bound to a different kernel");
   const recipient = getAddress((await loadUnifiedAccount(mnemonic, 1)).evm);
   const ownerAddress = ownerKey.address;
-  let asset = regression ? undefined : await readAsset(FUSD, "fUSD");
+  let asset = regression || prepare ? undefined : await readAsset(FUSD, "fUSD");
   if (!asset || tokenHash || asset.ownerBalance < asset.amount) {
     if (asset) {
       console.log(
@@ -268,7 +273,8 @@ async function main(): Promise<void> {
   const expiry = startTime + 900;
   const supplier = { id: "bound-test-supplier", recipient, asset: token.address };
   const binding = { recipient: ownerAddress, policyId, nonce: toHex(randomBytes(32)), expiry };
-  const agentTask = mode === "agent" || regression ? await prepareRequest(mnemonic) : undefined;
+  const agentTask =
+    mode === "agent" || regression || prepare ? await prepareRequest(mnemonic) : undefined;
   const policy: PolicyFields = {
     policyId,
     version: 1,
@@ -440,6 +446,25 @@ async function main(): Promise<void> {
     const proposal = proposePayment(agentTask, policy, kernel, supplier, now);
     if (proposal.status !== "PROPOSED") throw new Error(`Agent refused: ${proposal.reason}`);
     console.log(`Agent intent ${proposal.hash} for policy ${policyId}`);
+    if (prepare) {
+      const args = authorize(proposal.intent);
+      const { result } = await client.simulateContract({
+        address: kernel,
+        abi: kernelAbi,
+        functionName: "submit",
+        args,
+        account: ownerAddress,
+      });
+      if (!result[0] || result[1] !== 0)
+        throw new Error("The prepared proposal did not pass Diana simulation");
+      const file = join(tmpdir(), `bound-proposal-${policyId.slice(2)}.txt`);
+      await writeFile(file, encodeFunctionData({ abi: kernelAbi, functionName: "submit", args }), {
+        flag: "wx",
+      });
+      console.log(`Signed proposal (no payment submitted): ${file}`);
+      console.log(`Proposal expires at ${new Date(expiry * 1000).toISOString()}`);
+      return;
+    }
     if (regression) {
       if (
         proposal.intent.amount !== amount.toString() ||

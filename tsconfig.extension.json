@@ -4,8 +4,7 @@
     "rootDir": ".",
     "outDir": "./dist/extension",
     "noEmit": false,
-    "noEmitOnError": true,
-    "types": []
+    "noEmitOnError": true
   },
   "include": [
     "apps/extension/**/*.ts",
