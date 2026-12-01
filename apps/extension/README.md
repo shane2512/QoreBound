@@ -18,6 +18,12 @@ Version `0.1.11` opens the redesigned Settings screen from **Extension options**
 1. Create a wallet and save its recovery phrase privately. Alternatively,
    select **Import wallet**, enter a disposable recovery phrase, and confirm.
    Unlock with your wallet password.
+
+   Use **Manage accounts** to add or import another account, switch between
+   accounts, or rename the active account. Each account uses its own password.
+   In **Settings → View recovery material**, confirm your password to view the
+   recovery phrase or classical private key. Use the phrase to restore hybrid
+   signing.
 2. Expand **Receive**, copy the address and obtain test QOR at the
    [Diana faucet](https://dashboard.qorechain.io/faucet). Select **Refresh**.
 3. If the account has no ML-DSA key, choose **Review key registration**.

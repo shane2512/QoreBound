@@ -1,4 +1,4 @@
-/* global document, window, IntersectionObserver, requestAnimationFrame, setInterval, clearInterval, setTimeout */
+/* global document, window, IntersectionObserver, requestAnimationFrame */
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const make = (tag, className, text) => {
@@ -46,9 +46,6 @@ for (const pipe of $$(".pipe"))
   );
 
 /* marquee content */
-const ticker = $(".ticker");
-for (let i = 0; i < 2; i++)
-  ticker.append(make("span", "", (ticker.dataset.loop + "  ✦  ").repeat(8)));
 $$("[data-wall]").forEach((row, r) => {
   const words = ["Get QoreBound", "Set a limit", "Check it", "Sign it"];
   for (let i = 0; i < 10; i++)
@@ -167,15 +164,6 @@ $$("[data-letters], .slide h3").forEach((element) => split(element, false));
 $$("[data-words]").forEach((element) => split(element, true));
 showSlide(0);
 
-/* endless belts: duplicate once, hidden from assistive tech */
-function loop(track) {
-  for (const child of [...track.children]) {
-    const copy = child.cloneNode(true);
-    copy.setAttribute("aria-hidden", "true");
-    track.append(copy);
-  }
-}
-
 if (gsapReady()) {
   const gsap = window.gsap;
 
@@ -287,57 +275,6 @@ if (gsapReady()) {
     seen.observe(element);
   });
 
-  /* belts drift forever; the card belt slows under the pointer */
-  const belt = $("[data-belt]");
-  loop(belt);
-  const drift = gsap.to(belt, { xPercent: -50, duration: 28, ease: "none", repeat: -1 });
-  const slow = (speed) => gsap.to(drift, { timeScale: speed, duration: 0.6 });
-  belt.addEventListener("pointerenter", () => slow(0.12));
-  belt.addEventListener("pointerleave", () => slow(1));
-  $$("[data-loop-row]").forEach((row) => {
-    loop(row);
-    const back = Number(row.dataset.loopRow) > 0;
-    gsap.fromTo(
-      row,
-      { xPercent: back ? -50 : 0 },
-      { xPercent: back ? 0 : -50, duration: 24, ease: "none", repeat: -1 },
-    );
-  });
-  const ladder = $(".ladder ul");
-  loop(ladder);
-  // half the list plus half a gap, so the repeat is seamless
-  gsap.to(ladder, {
-    y: () => -(ladder.scrollHeight + 12) / 2,
-    duration: 16,
-    ease: "none",
-    repeat: -1,
-  });
-
-  /* wall tiles flip one at a time */
-  const tiles = $$(".wall .tile");
-  setInterval(() => {
-    const tile = tiles[Math.floor(Math.random() * tiles.length)];
-    tile.classList.add("flip");
-    setTimeout(() => {
-      tile.classList.remove("flip");
-      tile.classList.toggle("lean");
-    }, 280);
-  }, 320);
-
-  /* security slider autoplay, paused while the reader is on it */
-  const slider = $(".slider");
-  let timer;
-  const play = () => {
-    clearInterval(timer);
-    timer = setInterval(() => showSlide(slide + 1), 3800);
-  };
-  const pause = () => clearInterval(timer);
-  slider.addEventListener("pointerenter", pause);
-  slider.addEventListener("pointerleave", play);
-  slider.addEventListener("focusin", pause);
-  slider.addEventListener("focusout", play);
-  play();
-
   /* pointer depth on hero stickers */
   $(".hero").addEventListener("pointermove", (event) => {
     const x = event.clientX / window.innerWidth - 0.5;
@@ -360,28 +297,31 @@ const deck = $(".deck");
 const cards = $$(".deck-track .card");
 const walls = $$("[data-wall]");
 const arts = $$("[data-parallax]");
-const progress = (element) => {
-  const box = element.getBoundingClientRect();
-  return clamp(-box.top / (box.height - window.innerHeight));
-};
-const passing = (element) => {
-  const box = element.getBoundingClientRect();
-  return (window.innerHeight - box.top) / (window.innerHeight + box.height);
-};
+const progress = (box, height) => clamp(-box.top / (box.height - height));
+const passing = (box, height) => (height - box.top) / (height + box.height);
 let queued = false;
 function scene() {
   queued = false;
   const y = window.scrollY;
+  const height = window.innerHeight;
+  const geometry = still.matches
+    ? null
+    : {
+        fan: fan.getBoundingClientRect(),
+        deck: deck.getBoundingClientRect(),
+        walls: walls.map((row) => row.parentElement.getBoundingClientRect()),
+        arts: arts.map((art) => art.getBoundingClientRect()),
+      };
   header.classList.toggle("stuck", y > 26);
-  setMenu(menuOverride ?? (y < window.innerHeight * 0.5 && !narrow.matches));
-  if (still.matches) return;
-  if (y < window.innerHeight) {
+  setMenu(menuOverride ?? (y < height * 0.5 && !narrow.matches));
+  if (!geometry) return;
+  if (y < height) {
     $(".hero .tube").style.transform = `translateY(${y * 0.22}px) rotate(${y * 0.006}deg)`;
     $(".wordmark").style.transform = `translateY(${y * 0.1}px)`;
   }
   /* phones rise upright, fan into a V, then straighten and leave */
-  const rise = clamp(passing(fan) * 3.4 - 0.2);
-  const p = progress(fan);
+  const rise = clamp(passing(geometry.fan, height) * 3.4 - 0.2);
+  const p = progress(geometry.fan, height);
   const open = clamp(p / 0.35) * (1 - clamp((p - 0.72) / 0.25));
   phones.forEach((phone, i) => {
     const side = i ? 1 : -1;
@@ -389,7 +329,7 @@ function scene() {
   });
   fan.querySelector(".tube").style.transform = `rotate(${p * 16 - 8}deg) scale(${1 + p * 0.15})`;
   /* deck: each card slides in and tucks the previous one behind it */
-  const at = progress(deck) * (cards.length - 1);
+  const at = progress(geometry.deck, height) * (cards.length - 1);
   cards.forEach((card, i) => {
     const offset = i - at;
     const x = offset > 0 ? offset * 105 : offset * 14;
@@ -397,17 +337,17 @@ function scene() {
     card.style.transform = `translateX(${x}%) rotate(${-tuck * 6}deg) scale(${1 - tuck * 0.08})`;
     card.style.visibility = offset < -1.4 ? "hidden" : "";
   });
-  for (const row of walls) {
-    const t = passing(row.parentElement);
+  walls.forEach((row, index) => {
+    const t = passing(geometry.walls[index], height);
     const direction = Number(row.dataset.wall);
     row.style.transform = `translateX(${direction < 0 ? -t * 900 : t * 900 - 1100}px)`;
-  }
-  for (const art of arts) {
-    const t = passing(art) - 0.5;
+  });
+  arts.forEach((art, index) => {
+    const t = passing(geometry.arts[index], height) - 0.5;
     [...art.children].forEach(
       (child, i) => (child.style.translate = `0 ${t * ((i % 3) + 1) * -50}px`),
     );
-  }
+  });
 }
 function schedule() {
   if (!queued) {
@@ -420,46 +360,12 @@ window.addEventListener("resize", schedule);
 still.addEventListener("change", schedule);
 schedule();
 
-/* inertial wheel scrolling (what Lenis does, for mouse wheels only) */
-let target = window.scrollY;
-let gliding = false;
-function glide() {
-  const now = window.scrollY;
-  const next = now + (target - now) * 0.11;
-  window.scrollTo(
-    0,
-    Math.abs(target - now) < 1.5 ? target : Math.round(next + Math.sign(target - now) * 0.5),
-  );
-  if (Math.abs(target - window.scrollY) > 1) requestAnimationFrame(glide);
-  else gliding = false;
-}
-window.addEventListener(
-  "wheel",
-  (event) => {
-    if (still.matches || event.ctrlKey || setup.open || document.body.classList.contains("warping"))
-      return;
-    // trackpads already glide; only take over notched wheels
-    if (event.deltaMode === 0 && Math.abs(event.deltaY) < 50) return;
-    event.preventDefault();
-    if (!gliding) target = window.scrollY;
-    const limit = document.documentElement.scrollHeight - window.innerHeight;
-    const delta = event.deltaY * (event.deltaMode === 1 ? 32 : 1);
-    target = Math.max(0, Math.min(limit, target + delta));
-    if (!gliding) {
-      gliding = true;
-      requestAnimationFrame(glide);
-    }
-  },
-  { passive: false },
-);
-
 /* menu jumps: page shrinks to a card, the carousel turns, the destination zooms in */
 const main = $("main");
 const warp = $(".warp");
 const panels = $$(".warp i");
 function jump(element) {
   window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY);
-  target = window.scrollY;
   scene();
 }
 function travel(element) {
@@ -467,8 +373,6 @@ function travel(element) {
   const top = window.scrollY - main.offsetTop;
   const bottom = main.offsetHeight - top - window.innerHeight;
   document.body.classList.add("warping");
-  gliding = false;
-  target = window.scrollY;
   gsap.set(main, {
     transformOrigin: `50% ${top + window.innerHeight / 2}px`,
     clipPath: `inset(${top}px 0px ${bottom}px 0px round 0px)`,

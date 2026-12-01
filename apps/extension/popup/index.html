@@ -23,6 +23,7 @@
         <p>Your keys are encrypted on this device.</p>
       </section>
       <p id="status" role="status">Checking local vault.</p>
+      <button id="accounts-open" class="back" type="button" hidden>Manage accounts</button>
       <div id="access" hidden>
         <div class="vault-object" aria-hidden="true"><i></i></div>
         <h2 id="access-title">Wallet welcome.</h2>
@@ -60,7 +61,7 @@
       </div>
       <section id="recovery" hidden>
         <h2>Save your recovery phrase</h2>
-        <p>Store this privately. It is displayed once for this wallet.</p>
+        <p>Write these words down and store them offline.</p>
         <ol id="recovery-phrase" aria-label="Recovery words"></ol>
         <button id="hide-recovery" type="button">I saved it</button>
       </section>
@@ -91,8 +92,15 @@
         </div>
         <div data-page="Send" hidden>
           <button data-go="Home" class="back">← Home</button>
+          <h2>Send QOR</h2>
+          <section id="send-unavailable" hidden>
+            <p id="send-status" role="status">Checking your Diana signing status.</p>
+            <button id="send-protection" type="button" class="back" data-go="Protection" hidden>
+              Open Protection
+            </button>
+            <button id="send-retry" type="button" class="back" hidden>Check again</button>
+          </section>
           <form id="send" hidden>
-            <h2>Send QOR</h2>
             <div id="recipient-step">
               <label>Recipient address<input id="recipient" required autocomplete="off" /></label
               ><button type="button" id="to-amount">Continue →</button>
@@ -144,6 +152,11 @@
               <button>Create proposal capability</button>
             </form>
             <p id="agent-status" role="status"></p>
+            <form id="web-proposal" hidden>
+              <label for="web-proposal-amount">Requested amount in QOR</label>
+              <input id="web-proposal-amount" inputmode="decimal" required />
+              <button>Test proposal</button>
+            </form>
             <button id="agent-open" type="button" hidden>Open payment review</button>
             <label id="agent-id-label" for="agent-id" hidden
               >Capability ID to share with the demo</label
@@ -186,9 +199,72 @@
           <small>Network</small>
           <p>QoreChain · Diana testnet</p>
           <button id="refresh">Refresh wallet</button><button id="lock">Lock wallet</button>
+          <button id="secrets-open" type="button" hidden>View recovery material</button>
           <p class="build-label" id="settings-build"></p>
         </div>
       </section>
+      <dialog id="accounts-dialog" class="account-dialog" aria-labelledby="accounts-title">
+        <h2 id="accounts-title">Accounts</h2>
+        <ul id="accounts-list"></ul>
+        <details>
+          <summary>Add an account</summary>
+          <form id="accounts-add">
+            <label>Account name<input id="new-account-label" maxlength="40" required /></label>
+            <label
+              >Wallet password<input
+                id="new-account-password"
+                type="password"
+                autocomplete="new-password"
+                minlength="12"
+                maxlength="1024"
+                required
+            /></label>
+            <label
+              >Recovery phrase to import, optional<textarea
+                id="new-account-phrase"
+                maxlength="512"
+                autocomplete="off"
+                spellcheck="false"
+              ></textarea>
+            </label>
+            <p class="hint">Leave the phrase blank to create a new wallet.</p>
+            <button>Add account</button>
+          </form>
+        </details>
+        <details id="rename-section" hidden>
+          <summary>Rename active account</summary>
+          <form id="accounts-rename">
+            <label>Account name<input id="account-label" maxlength="40" required /></label>
+            <button>Save name</button>
+          </form>
+        </details>
+        <p id="accounts-error" class="hint" role="alert"></p>
+        <form method="dialog"><button>Close</button></form>
+      </dialog>
+      <dialog id="secrets-dialog" class="account-dialog" aria-labelledby="secrets-title">
+        <h2 id="secrets-title">Recovery material</h2>
+        <p>Anyone with your recovery phrase can control this account. Keep it offline.</p>
+        <form id="secrets-form">
+          <label
+            >Confirm wallet password<input
+              id="secret-password"
+              type="password"
+              autocomplete="current-password"
+              minlength="12"
+              maxlength="1024"
+              required
+          /></label>
+          <button type="submit" data-secret="phrase">Reveal recovery phrase</button>
+          <button type="submit" data-secret="private-key">Reveal classical private key</button>
+        </form>
+        <p class="hint">
+          The classical private key alone cannot restore hybrid signing. Use the recovery phrase for
+          full recovery.
+        </p>
+        <output id="secret-value" hidden></output>
+        <p id="secrets-error" class="hint" role="alert"></p>
+        <form method="dialog"><button>Close</button></form>
+      </dialog>
       <dialog id="review" aria-labelledby="review-title">
         <small id="review-stage">Transaction review</small>
         <h2 id="review-title">Review on Diana</h2>

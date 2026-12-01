@@ -73,13 +73,20 @@ case in a regular browser.
 
 ## Independent QoreBound wallet migration
 
-- **QB-1, live wallet acceptance.** This runner cannot reach official Diana
-  hosts. Phase 2 needs a funded disposable extension account, a real
-  Chromium extension session and fresh independent native signing evidence.
+- **QB-1, live wallet acceptance, closed.** The operator confirmed a transfer
+  signed in QoreBound. Diana reported verified hybrid authorization.
+  [Transaction evidence](deployments/QOREBOUND_WALLET.md)
 - **QB-2, native on-chain capability enforcement.** The existing ERC-20
-  kernel cannot constrain native QOR sends. Verify the native authenticator
-  controls before enabling automated or high-value native action.
-- **QB-3, wallet foundation clean-checkout gate.** The extension build and
-  test suite pass in the existing checkout. Git for Windows could not start
-  its shell for a clean clone in this runner (0xC0000022). The migration
-  changes need to be committed and verified from a fresh checkout.
+  kernel cannot constrain native QOR sends. The official native spending
+  rule and installed SDK type expose denomination restrictions and per-send
+  and daily limits. A native recipient restriction and a lifetime cap have
+  not been established. Native unattended and high-value agent payments
+  stay disabled until the required on-chain scope is proven.
+  A read-only Diana check returned `config.enabled=true`. The official
+  guide and the installed SDK's `SpendingRule` still expose per-execution
+  and UTC-day caps, with no native recipient or lifetime budget field.
+  [Official authenticator guide](https://docs.qorechain.io/sdk/guides/authenticators/)
+- **QB-3, wallet foundation clean-checkout gate, closed.** The operator
+  confirmed fresh-checkout verification after committing the extension and
+  vault at revision 9456337.
+- **QB-4, current extension clean-install gate, closed.** The operator ran scripts/verify-fresh.ps1 on December 1. The frozen install added 227 packages in a fresh directory. All 105 TypeScript tests, 26 contract tests and four live Diana checks passed. Receipts 3 and 4 returned VALID for the pre-redesign snapshot.

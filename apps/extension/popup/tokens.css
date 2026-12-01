@@ -1,4 +1,18 @@
 :root {
+  --qb-bg: #1e1e1e;
+  --qb-panel: #272928;
+  --qb-edge: #3b4341;
+  --qb-paper: #f6f6f3;
+  --qb-mist: #d9dfdb;
+  --qb-muted: #a7afab;
+  --qb-mint: #a8cbbd;
+  --qb-teal: #17302d;
+  --qb-focus-dark: #f27d46;
+  --qb-focus-light: #00685b;
+  --qb-warning: #ffc5b6;
+  --qb-warning-bg: #3b2a23;
+  --qb-warning-light: #792f21;
+  --qb-warning-light-bg: #fff1e8;
   --paper: #f5f2eb;
   --ink: #151917;
   --surface: #252b28;

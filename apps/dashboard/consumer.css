@@ -1,3 +1,5 @@
+@import url("/tokens.css");
+
 :root {
   font-family: "Segoe UI", system-ui, sans-serif;
   color: #212c35;
@@ -50,7 +52,7 @@ a:hover {
   transform: none;
 }
 :focus-visible {
-  outline: 3px solid #215fc7;
+  outline: 3px solid var(--qb-focus-light);
   outline-offset: 3px;
 }
 h1,
@@ -293,8 +295,8 @@ main {
   max-width: 100%;
 }
 .badge.blue {
-  background: #dce8ff;
-  color: #1c3d81;
+  background: var(--qb-mist);
+  color: var(--qb-teal);
 }
 .badge.green {
   background: #e2f4e8;
@@ -319,8 +321,8 @@ main {
   border-color: #edb9b2;
 }
 .message.warning {
-  background: #fff1e8;
-  color: #792f21;
+  background: var(--qb-warning-light-bg);
+  color: var(--qb-warning-light);
 }
 .split {
   display: flex;

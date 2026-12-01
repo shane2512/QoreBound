@@ -14,6 +14,7 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   background: var(--ink);
   color: var(--ink);
+  overscroll-behavior-y: none;
   font:
     17px/1.45 "Segoe UI",
     system-ui,
@@ -65,19 +66,11 @@ input {
   overflow: hidden;
   height: 26px;
   align-items: center;
+  justify-content: center;
   background: var(--mint);
   white-space: nowrap;
   font: 700 12px var(--display);
   text-transform: uppercase;
-}
-.ticker span {
-  padding-right: 28px;
-  animation: slide 14s linear infinite;
-}
-@keyframes slide {
-  to {
-    transform: translateX(-100%);
-  }
 }
 header {
   position: fixed;
@@ -93,8 +86,8 @@ header.stuck {
 .logo,
 .plus,
 .round {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border: 1px solid var(--ink);
@@ -400,7 +393,6 @@ em {
   border-radius: 42px;
   background: #0d0f0f;
   box-shadow: 0 40px 60px #17302d55;
-  will-change: transform;
 }
 .screen {
   height: 100%;
@@ -656,7 +648,6 @@ em {
   display: flex;
   gap: 14px;
   width: max-content;
-  will-change: transform;
 }
 .tile {
   padding: 0.12em 0.18em;
@@ -703,22 +694,6 @@ em {
   right: 22%;
   bottom: 10%;
 }
-.wall .sticker {
-  translate: 0 0;
-  animation: bob 3.2s ease-in-out infinite alternate;
-}
-.wall .s-coin {
-  animation-delay: -1.4s;
-}
-.wall .s-card {
-  animation-delay: -2.3s;
-}
-@keyframes bob {
-  to {
-    translate: 0 -24px;
-    rotate: 9deg;
-  }
-}
 
 /* firewall */
 .firewall {
@@ -753,6 +728,8 @@ fieldset {
 }
 fieldset label {
   display: flex;
+  align-items: center;
+  min-height: 44px;
   gap: 8px;
   padding: 10px 14px;
   background: #ffffff10;
@@ -860,7 +837,6 @@ output[data-blocked="true"] {
   width: min(340px, 70vw);
   height: 440px;
   transform-origin: bottom left;
-  will-change: transform;
 }
 .card.paper {
   background: var(--paper);
@@ -1036,10 +1012,10 @@ details p {
   justify-content: center;
 }
 .dots button {
-  width: 24px;
-  height: 24px;
+  width: 44px;
+  height: 44px;
   border: 0;
-  padding: 8px;
+  padding: 18px;
   background: var(--paper) content-box;
   border-radius: 50%;
   cursor: pointer;
@@ -1047,7 +1023,11 @@ details p {
 .dots button[aria-current="true"] {
   background-color: var(--ink);
   outline: 1px solid var(--paper);
-  outline-offset: -7px;
+  outline-offset: -17px;
+}
+.dots button:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: -3px;
 }
 .more {
   position: absolute !important;

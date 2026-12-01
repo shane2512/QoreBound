@@ -10,7 +10,14 @@ export type AgentCapability = {
 };
 export type NativeAction =
   { kind: "register" } | { kind: "send"; recipient: string; amountUqor: string };
-export type VaultRequest =
+export type WalletAccount = { id: string; label: string };
+export type AccountRequest =
+  | { type: "accounts.list" }
+  | { type: "accounts.switch"; id: string }
+  | { type: "accounts.rename"; id: string; label: string }
+  | { type: "accounts.add"; label: string; password: string; phrase?: string }
+  | { type: "accounts.reveal"; id: string; password: string; kind: "phrase" | "private-key" };
+type WalletRequest =
   | {
       type:
         | "vault.status"
@@ -35,6 +42,7 @@ export type VaultRequest =
       id: string;
     }
   | { type: "kernel.preview"; proposal: string };
+export type VaultRequest = AccountRequest | (WalletRequest & { accountId?: string });
 export type KernelActivity = {
   windowHash: string;
   hash?: `0x${string}`;
@@ -55,6 +63,8 @@ export type VaultReply =
       state: VaultState;
       phrase?: string;
       address?: string;
+      accounts?: { active: string; entries: WalletAccount[] };
+      secret?: { kind: "phrase" | "private-key"; value: string };
       balanceUqor?: string;
       pq?: "verified" | "not-enrolled" | "key-mismatch";
       activity?: Activity;
@@ -84,10 +94,56 @@ export type VaultReply =
 
 const password = (value: unknown) =>
   typeof value === "string" && value.length >= 12 && value.length <= 1024;
+export const walletAccountId = (value: unknown): value is string =>
+  typeof value === "string" &&
+  (value === "default" || /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value));
+export const walletAccountLabel = (value: unknown): value is string =>
+  typeof value === "string" && value.trim().length > 0 && value.length <= 40;
 
 export function isVaultRequest(value: unknown): value is VaultRequest {
   if (!value || typeof value !== "object" || !("type" in value)) return false;
+  if ("accountId" in value) {
+    const { accountId, ...request } = value;
+    return (
+      walletAccountId(accountId) &&
+      typeof request.type === "string" &&
+      !request.type.startsWith("accounts.") &&
+      isVaultRequest(request)
+    );
+  }
   const keys = Object.keys(value).length;
+  if (value.type === "accounts.list") return keys === 1;
+  if (
+    value.type === "accounts.switch" ||
+    value.type === "accounts.rename" ||
+    value.type === "accounts.reveal"
+  ) {
+    if (!("id" in value) || !walletAccountId(value.id)) return false;
+    if (value.type === "accounts.switch") return keys === 2;
+    if (value.type === "accounts.rename")
+      return keys === 3 && "label" in value && walletAccountLabel(value.label);
+    return (
+      keys === 4 &&
+      "password" in value &&
+      password(value.password) &&
+      "kind" in value &&
+      (value.kind === "phrase" || value.kind === "private-key")
+    );
+  }
+  if (value.type === "accounts.add") {
+    return (
+      "label" in value &&
+      walletAccountLabel(value.label) &&
+      "password" in value &&
+      password(value.password) &&
+      (keys === 3 ||
+        (keys === 4 &&
+          "phrase" in value &&
+          typeof value.phrase === "string" &&
+          value.phrase.length > 0 &&
+          value.phrase.length <= 512))
+    );
+  }
   if (
     value.type === "vault.status" ||
     value.type === "vault.lock" ||

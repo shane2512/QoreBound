@@ -2,12 +2,18 @@
 
 [![Built on QoreChain](https://build.qorechain.io/badge/qorebound.svg)](https://build.qorechain.io/p/qorebound)
 
-QoreBound is migrating to an independent QoreChain Diana extension wallet.
-The current extension build implements the local vault foundation. Wallet
-onboarding and signing follow in Phase 2. [Migration status](MIGRATION_STATUS.md)
+QoreBound is a QoreChain Diana extension wallet with local key custody.
+It supports reviewed native QOR sends and relays signed BOUNDTEST proposals
+through a spending policy enforced by the deployed contract. Both paths have
+recorded Diana transactions.
+[Migration status](MIGRATION_STATUS.md) · [Diana wallet evidence](deployments/QOREBOUND_WALLET.md)
 
 Build the extension with `npm run extension:build` and load `dist/extension`
 with **Load unpacked** at `chrome://extensions`. [Extension setup](apps/extension/README.md)
+
+To build and start the web wallet, run `npm run dev`, then open
+[the local wallet](http://127.0.0.1:4173/wallet/). It uses a separate browser
+vault and Diana test funds. [Web wallet deployment](apps/web-wallet/README.md)
 
 ## Existing Bound payment proof
 
@@ -51,7 +57,8 @@ pnpm verify
 ```
 
 Run `pnpm verify --live` to add read-only Diana checks and independently
-verify the Phase 8 payment. Both verification commands run without wallet credentials.
+verify the Phase 8 and Chrome relay payments. Both verification commands
+run without wallet credentials. [Evidence and reproduction results](EVIDENCE.md)
 
 ### Configure (for phases 2+; unit tests need nothing)
 

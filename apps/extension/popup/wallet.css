@@ -1,16 +1,18 @@
+@import url("./tokens.css");
+
 * {
   box-sizing: border-box;
 }
 :root {
-  --ink: #1e1e1e;
-  --panel: #272928;
-  --edge: #3b4341;
-  --paper: #f6f6f3;
-  --mist: #d9dfdb;
-  --mute: #a7afab;
-  --accent: #f27d46;
-  --teal: #17302d;
-  --mint: #a8cbbd;
+  --ink: var(--qb-bg);
+  --panel: var(--qb-panel);
+  --edge: var(--qb-edge);
+  --paper: var(--qb-paper);
+  --mist: var(--qb-mist);
+  --mute: var(--qb-muted);
+  --accent: var(--qb-focus-dark);
+  --teal: var(--qb-teal);
+  --mint: var(--qb-mint);
   --wide: "Bahnschrift", "Segoe UI", sans-serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: dark;
@@ -22,8 +24,9 @@
     sans-serif;
 }
 body {
-  width: 376px;
-  min-width: 300px;
+  /* Chrome sizes the toolbar popup from the document's preferred width. */
+  width: 420px;
+  max-width: 100%;
   margin: 0;
 }
 body.wallet-tab,
@@ -40,7 +43,7 @@ main {
   min-height: 490px;
 }
 body:has(#dock:not([hidden])) main {
-  padding-bottom: 82px;
+  padding-bottom: calc(82px + env(safe-area-inset-bottom));
 }
 h1,
 h2,
@@ -98,7 +101,7 @@ main::before {
 }
 .identity small {
   margin-left: auto;
-  background: var(--paper);
+  background: var(--mist);
   color: var(--teal);
   padding: 4px 10px;
 }
@@ -124,6 +127,31 @@ main::before {
 h2 {
   font-family: var(--wide);
   font-weight: 300;
+}
+#accounts-open {
+  margin-bottom: 10px;
+}
+.account-dialog {
+  max-height: 85vh;
+  overflow: auto;
+}
+#accounts-list {
+  list-style: none;
+  padding: 0;
+  margin-block: 14px;
+}
+#accounts-list button,
+#secrets-form button {
+  width: 100%;
+  margin-block: 4px;
+}
+.account-dialog summary {
+  min-height: 44px;
+  align-content: center;
+}
+#secret-value {
+  overflow-wrap: anywhere;
+  user-select: text;
 }
 #status {
   margin: 4px 0 10px;
@@ -370,6 +398,20 @@ textarea {
   top: 64px;
   color: var(--teal);
 }
+.home #accounts-open {
+  position: absolute;
+  z-index: 2;
+  top: 64px;
+  right: 20px;
+  min-height: 44px;
+  transform: translateY(-4px);
+  margin: 0;
+  padding: 4px 9px;
+  color: #fff;
+  border-color: #fff;
+  background: var(--teal);
+  font-size: 0.78rem;
+}
 .portfolio {
   padding: 112px 12px 12px;
 }
@@ -437,6 +479,7 @@ textarea {
   display: flex;
   background: var(--ink);
   border-top: 1px solid var(--edge);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 #dock button {
   display: grid;
@@ -581,10 +624,13 @@ details[open] > summary {
   border-bottom: 1px solid var(--edge);
   padding-bottom: 9px;
 }
-#review {
+#review,
+.account-dialog {
   color: var(--paper);
-  width: 100%;
+  width: min(100%, 500px);
   max-width: 500px;
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
   margin-bottom: 0;
   background:
     radial-gradient(circle at 100% -12%, var(--accent), var(--teal) 22%, transparent 42%),
@@ -597,7 +643,8 @@ details[open] > summary {
   width: 100%;
   margin-inline: 0;
 }
-#review::backdrop {
+#review::backdrop,
+.account-dialog::backdrop {
   background: #0d1a18d9;
 }
 #preview {
@@ -756,7 +803,7 @@ h2[tabindex="-1"]:focus-visible {
   border-bottom: 2px solid var(--accent);
 }
 body[data-view="Send"] #keypad button {
-  min-height: 36px;
+  min-height: 44px;
 }
 body[data-view="Send"] #amount {
   font-size: 2.5rem;

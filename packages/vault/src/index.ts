@@ -153,6 +153,26 @@ export class EncryptedVault {
     this.timer = setTimeout(() => this.lock(), idleMs);
   }
 
+  /** Require the wallet password again before disclosing any recovery material. */
+  async withPassword<T>(
+    password: string,
+    operation: (bytes: Uint8Array) => Promise<T>,
+  ): Promise<T> {
+    return this.use(async (_bytes, assertActive) => {
+      const record = this.session!.record;
+      const key = await derive(password, unhex(record.salt));
+      const plaintext = await decrypt(record, key);
+      try {
+        assertActive();
+        const result = await operation(plaintext);
+        assertActive();
+        return result;
+      } finally {
+        plaintext.fill(0);
+      }
+    });
+  }
+
   /** Trusted worker use only. The callback must recheck before committing an external side effect. */
   async use<T>(operation: (bytes: Uint8Array, assertActive: () => void) => Promise<T>): Promise<T> {
     const session = this.session;

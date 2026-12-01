@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1080" />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1080px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 1080px; height: 1080px; }
+      svg { position: absolute; inset: 0; width: 1080px; height: 1080px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="1" data-width="1080" data-height="1080">
+      <svg class="clip" data-start="0" data-duration="1" data-track-index="0" viewBox="0 0 1080 1080" xmlns="http://www.w3.org/2000/svg">
+        <!-- tile -->
+        <rect x="0" y="0" width="1080" height="1080" rx="236" fill="#151917"/>
+        <rect x="0" y="0" width="1080" height="1080" rx="236" fill="none" stroke="#3b4341" stroke-width="6"/>
+        <!-- Q ring: the ember core that is "bound" -->
+        <circle cx="500" cy="500" r="250" fill="none" stroke="#ff854c" stroke-width="112"/>
+        <!-- tail -->
+        <path d="M 640 640 L 800 800" stroke="#ff854c" stroke-width="112" stroke-linecap="butt"/>
+        <!-- vault core: paper dot inside the ring -->
+        <circle cx="500" cy="500" r="82" fill="#f5f2eb"/>
+        <!-- mint key-bar across the bottom-right -->
+        <rect x="700" y="236" width="120" height="330" rx="60" fill="#a8cbbd"/>
+      </svg>
+    </div>
+    <script>
+      const tl = gsap ? null : null;
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = { paused: true };
+    </script>
+  </body>
+</html>

@@ -1,22 +1,30 @@
 /// <reference lib="dom.iterable" />
 /// <reference lib="dom" />
-import type {
-  Activity,
-  VaultReply,
-  VaultRequest,
-} from "../../../packages/shared-types/src/vault-messages.js";
+import type { Activity, VaultReply } from "../../../packages/shared-types/src/vault-messages.js";
 import QRCode from "./vendor/qr.min.js";
-import { chrome } from "../chrome.js";
+import { extensionVersion, isWebWallet, walletRequest } from "./transport.js";
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const input = (id: string) => el<HTMLInputElement>(id);
 const button = (id: string) => el<HTMLButtonElement>(id);
-const siteMode = location.search === "?approve=site";
-const paymentMatch = /^\?approve=payment&id=([a-f0-9-]{36})$/.exec(location.search);
+const siteMode = !isWebWallet && location.search === "?approve=site";
+const paymentMatch = isWebWallet
+  ? null
+  : /^\?approve=payment&id=([a-f0-9-]{36})$/.exec(location.search);
 const paymentId = paymentMatch?.[1];
 const settingsTab = !location.search && location.hash === "#settings";
-if (settingsTab) document.body.classList.add("wallet-tab");
-const build = chrome.runtime.getManifest?.().version;
+const agentDemo = isWebWallet && location.hash === "#agents";
+if (settingsTab || isWebWallet) document.body.classList.add("wallet-tab");
+const build = extensionVersion;
+if (isWebWallet) {
+  el("entry-build").textContent = "QoreBound Web Wallet · Diana testnet only";
+  el("settings-build").textContent = "This wallet is stored in this browser.";
+  el("site").hidden = true;
+  el("kernel").hidden = true;
+  el("agent").querySelector("p")!.textContent =
+    "Give the in-app demo one payment permission, then test an amount against its limit.";
+  if (agentDemo) el<HTMLDetailsElement>("agent").open = true;
+}
 if (build) {
   el("entry-build").textContent = "QoreBound " + build;
   el("settings-build").textContent = "QoreBound " + build;
@@ -37,8 +45,16 @@ let current: Success["state"] = "empty";
 let previewId = "";
 let kernelPreviewId = "";
 let reviewedProposal = "";
+let webCapabilityId = "";
+let webAgentReview = false;
 let paymentSubmitted = false;
 let busy = false;
+let activeAccount = "";
+let accountsView: Success["accounts"];
+let secretTimer = 0;
+let secretAttempt = 0;
+const accountsDialog = el<HTMLDialogElement>("accounts-dialog");
+const secretsDialog = el<HTMLDialogElement>("secrets-dialog");
 
 function qor(amount: string) {
   const padded = amount.padStart(7, "0");
@@ -53,8 +69,12 @@ function baseUnits(amount: string) {
   if (value === 0n) throw new Error("Enter a positive amount.");
   return value.toString();
 }
-async function send(request: VaultRequest) {
-  const reply = await chrome.runtime.sendMessage(request);
+async function send(request: Parameters<typeof walletRequest>[0]) {
+  const reply = await walletRequest(
+    activeAccount && request.type !== "web.propose" && !request.type.startsWith("accounts.")
+      ? ({ ...request, accountId: activeAccount } as Parameters<typeof walletRequest>[0])
+      : request,
+  );
   if (!reply?.ok) throw new Error(reply?.reason ?? "Wallet connection unavailable.");
   return reply;
 }
@@ -115,8 +135,27 @@ function showVaultStatus() {
   }[current];
 }
 function show(reply: Success) {
+  if (reply.accounts) {
+    if (activeAccount && activeAccount !== reply.accounts.active) {
+      el("recovery-phrase").textContent = "";
+      el("recovery").hidden = true;
+      el("kernel-activity").hidden = true;
+      el("activity").hidden = true;
+      input("password").value = "";
+      input("agent-recipient").value = "";
+      input("agent-amount").value = "";
+      input("web-proposal-amount").value = "";
+      el<HTMLTextAreaElement>("kernel-data").value = "";
+      el("pq").textContent = "Checking Diana registration.";
+      reviewedProposal = "";
+      secretsDialog.close();
+    }
+    accountsView = reply.accounts;
+    activeAccount = reply.accounts.active;
+  }
   if (current !== reply.state) {
-    navigate(settingsTab && reply.state === "unlocked" ? "Settings" : "Home", false);
+    const initialPage = agentDemo ? "Agents" : settingsTab ? "Settings" : "Home";
+    navigate(reply.state === "unlocked" ? initialPage : "Home", false);
     onboarding = "welcome";
     if (reply.state !== "unlocked") {
       cancelReview();
@@ -125,6 +164,9 @@ function show(reply: Success) {
       button("copy").disabled = true;
       el("send").hidden = true;
       button("jump-send").hidden = true;
+      el("send-status").textContent = "Checking your Diana signing status.";
+      button("send-protection").hidden = true;
+      button("send-retry").hidden = true;
       button("register").hidden = true;
       input("recipient").value = "";
       input("amount").value = "";
@@ -134,6 +176,7 @@ function show(reply: Success) {
     }
   }
   current = reply.state;
+  if (isWebWallet) button("jump-send").hidden = current !== "unlocked";
   showVaultStatus();
   el("vault-form").hidden = current === "unlocked" || !el("recovery").hidden;
   for (const id of ["create", "import", "unlock"])
@@ -143,6 +186,8 @@ function show(reply: Success) {
     kernelPreviewId = "";
     el("kernel-review").hidden = true;
     el("agent").hidden = true;
+    el("web-proposal").hidden = true;
+    webCapabilityId = "";
     input("agent-id").value = "";
     el("agent-status").textContent = "";
   }
@@ -202,8 +247,17 @@ function show(reply: Success) {
   if (reply.address && current === "unlocked") {
     el("send").hidden = reply.pq !== "verified";
     button("register").hidden = reply.pq !== "not-enrolled";
-    button("jump-send").hidden = el("send").hidden;
+    if (!isWebWallet) button("jump-send").hidden = el("send").hidden;
+    el("send-status").textContent =
+      reply.pq === "not-enrolled"
+        ? "Register your post-quantum key in Protection before sending QOR."
+        : reply.pq === "key-mismatch"
+          ? "Your wallet key differs from the key registered on Diana. Check Protection for details."
+          : "Diana’s signing status is unavailable. Check again before sending QOR.";
+    button("send-protection").hidden = !reply.pq || reply.pq === "verified";
+    button("send-retry").hidden = reply.pq !== undefined;
   }
+  el("send-unavailable").hidden = !isWebWallet || current !== "unlocked" || !el("send").hidden;
   if (reply.phrase) {
     el("recovery-phrase").replaceChildren(
       ...reply.phrase
@@ -237,8 +291,13 @@ function show(reply: Success) {
     const agent = reply.agent;
     const unexpired = Boolean(agent && Date.now() < agent.expiresAt);
     const available = unexpired && !agent?.proposal;
-    el("agent-id-label").hidden = !available;
-    input("agent-id").hidden = !available;
+    el("agent-id-label").hidden = isWebWallet || !available;
+    input("agent-id").hidden = isWebWallet || !available;
+    if (isWebWallet) {
+      el("agent").hidden = current !== "unlocked";
+      el("web-proposal").hidden = !available;
+      webCapabilityId = available && agent ? agent.id : "";
+    }
     input("agent-id").value = available && agent ? agent.id : "";
     el("agent-form").hidden = unexpired;
     button("agent-revoke").hidden = !agent;
@@ -270,6 +329,7 @@ function show(reply: Success) {
   if (current !== "unlocked") button("site-approve").hidden = true;
   if (reply.preview) {
     previewId = reply.preview.id;
+    webAgentReview = isWebWallet && !!reply.preview.origin;
     const action = reply.preview.action;
     el("review-fee").textContent = qor(reply.preview.feeUqor);
     el("review-chain").textContent = reply.preview.chainId;
@@ -296,8 +356,10 @@ function show(reply: Success) {
   if (reply.preview) {
     button("continue-sign").hidden = false;
     button("confirm").hidden = true;
-    el("review-title").textContent = paymentId ? "Payment request" : "Review on Diana";
-    el("review-stage").textContent = paymentId ? "Incoming request" : "Transaction review";
+    el("review-title").textContent =
+      paymentId || webAgentReview ? "Payment request" : "Review on Diana";
+    el("review-stage").textContent =
+      paymentId || webAgentReview ? "Incoming request" : "Transaction review";
     el<HTMLDialogElement>("review").showModal();
     button("cancel").focus();
   }
@@ -350,6 +412,9 @@ function setEntry() {
   }
   if (current !== "empty") el("phrase-field").hidden = true;
   el("dock").hidden = !normal || current !== "unlocked";
+  button("accounts-open").hidden =
+    !normal || !accountsView?.entries.length || !el("recovery").hidden;
+  button("secrets-open").hidden = !normal || current !== "unlocked" || !activeAccount;
   document.body.classList.toggle("home", !el("dock").hidden && page === "Home");
 }
 for (const choice of document.querySelectorAll<HTMLButtonElement>("[data-access]")) {
@@ -379,7 +444,7 @@ function recipientStep() {
 button("jump-send").addEventListener("click", () => {
   navigate("Send");
   setEntry();
-  recipientStep();
+  if (!el("send").hidden) recipientStep();
 });
 button("jump-receive").addEventListener("click", () => {
   navigate("Receive");
@@ -439,8 +504,18 @@ async function work(operation: () => Promise<void>) {
   }
 }
 async function refresh() {
-  const status = await send({ type: "vault.status" });
+  const status =
+    !siteMode && !paymentId
+      ? await send({ type: "accounts.list" }).catch(() => send({ type: "vault.status" }))
+      : await send({ type: "vault.status" });
   show(status);
+  if (isWebWallet) {
+    if (status.state === "unlocked") {
+      show(await send({ type: "agent.status" }));
+      show(await send({ type: "wallet.read" }));
+    }
+    return;
+  }
   if (paymentId) {
     button("reload-payment").hidden = true;
     if (!paymentSubmitted && status.state === "unlocked") {
@@ -468,6 +543,119 @@ async function refresh() {
     show(await send({ type: "kernel.receipt" }));
   }
 }
+function showAccounts() {
+  const entries = accountsView?.entries ?? [];
+  el("accounts-list").replaceChildren(
+    ...entries.map((account) => {
+      const row = document.createElement("li");
+      const option = document.createElement("button");
+      option.type = "button";
+      option.dataset.account = account.id;
+      option.textContent =
+        account.id === activeAccount ? account.label + " · Active" : account.label;
+      option.disabled = account.id === activeAccount;
+      row.append(option);
+      return row;
+    }),
+  );
+  el("rename-section").hidden = current !== "unlocked";
+  input("account-label").value = entries.find(({ id }) => id === activeAccount)?.label ?? "";
+}
+async function accountOperation(dialog: HTMLDialogElement, operation: () => Promise<void>) {
+  if (busy) return;
+  const error = el(dialog === accountsDialog ? "accounts-error" : "secrets-error");
+  error.textContent = "";
+  busy = true;
+  dialog.setAttribute("aria-busy", "true");
+  try {
+    await operation();
+  } catch (failure) {
+    if (dialog.open)
+      error.textContent = failure instanceof Error ? failure.message : "Wallet action failed.";
+  } finally {
+    busy = false;
+    dialog.removeAttribute("aria-busy");
+  }
+}
+button("accounts-open").addEventListener("click", () => {
+  showAccounts();
+  el("accounts-error").textContent = "";
+  accountsDialog.showModal();
+});
+el("accounts-list").addEventListener("click", (event) => {
+  const id = (event.target as HTMLElement).closest("button")?.dataset.account;
+  if (!id) return;
+  void accountOperation(accountsDialog, async () => {
+    show(await send({ type: "accounts.switch", id }));
+    accountsDialog.close();
+  });
+});
+el<HTMLFormElement>("accounts-add").addEventListener("submit", (event) => {
+  event.preventDefault();
+  void accountOperation(accountsDialog, async () => {
+    const password = input("new-account-password").value;
+    const phrase = el<HTMLTextAreaElement>("new-account-phrase").value.trim();
+    input("new-account-password").value = "";
+    el<HTMLTextAreaElement>("new-account-phrase").value = "";
+    show(
+      await send({
+        type: "accounts.add",
+        label: input("new-account-label").value.trim(),
+        password,
+        ...(phrase ? { phrase } : {}),
+      }),
+    );
+    accountsDialog.close();
+  });
+});
+el<HTMLFormElement>("accounts-rename").addEventListener("submit", (event) => {
+  event.preventDefault();
+  void accountOperation(accountsDialog, async () => {
+    show(
+      await send({
+        type: "accounts.rename",
+        id: activeAccount,
+        label: input("account-label").value.trim(),
+      }),
+    );
+    showAccounts();
+  });
+});
+accountsDialog.addEventListener("close", () => el<HTMLFormElement>("accounts-add").reset());
+function clearSecret() {
+  secretAttempt++;
+  clearTimeout(secretTimer);
+  input("secret-password").value = "";
+  el("secret-value").textContent = "";
+  el("secret-value").hidden = true;
+  el("secrets-error").textContent = "";
+}
+button("secrets-open").addEventListener("click", () => {
+  clearSecret();
+  secretsDialog.showModal();
+});
+secretsDialog.addEventListener("close", clearSecret);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    clearSecret();
+    secretsDialog.close();
+  }
+});
+el<HTMLFormElement>("secrets-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const kind = (event.submitter as HTMLButtonElement | null)?.dataset.secret;
+  if (kind !== "phrase" && kind !== "private-key") return;
+  void accountOperation(secretsDialog, async () => {
+    const password = input("secret-password").value;
+    clearSecret();
+    const attempt = secretAttempt;
+    const { secret } = await send({ type: "accounts.reveal", id: activeAccount, kind, password });
+    if (!secret || !secretsDialog.open || attempt !== secretAttempt || document.hidden) return;
+    el("secret-value").textContent = secret.value;
+    el("secret-value").hidden = false;
+    secretTimer = window.setTimeout(clearSecret, 30_000);
+  });
+});
 el<HTMLFormElement>("kernel-form").addEventListener("submit", (event) => {
   event.preventDefault();
   void work(async () => {
@@ -528,11 +716,26 @@ button("agent-revoke").addEventListener(
   "click",
   () => void work(async () => show(await send({ type: "agent.revoke" }))),
 );
+el<HTMLFormElement>("web-proposal").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!webCapabilityId) return;
+  void work(async () => {
+    show(
+      await send({
+        type: "web.propose",
+        id: webCapabilityId,
+        amountUqor: baseUnits(input("web-proposal-amount").value.trim()),
+      }),
+    );
+    input("web-proposal-amount").value = "";
+  });
+});
 button("agent-open").addEventListener(
   "click",
   () =>
     void work(async () => {
-      await send({ type: "agent.open", id: reviewedProposal });
+      if (isWebWallet) show(await send({ type: "agent.review", id: reviewedProposal }));
+      else await send({ type: "agent.open", id: reviewedProposal });
     }),
 );
 button("reload-payment").addEventListener("click", () => void work(refresh));
@@ -546,6 +749,7 @@ function declinePayment() {
 button("decline-payment").addEventListener("click", declinePayment);
 function cancelReview() {
   previewId = "";
+  webAgentReview = false;
   el<HTMLDialogElement>("review").close();
   el("preview").textContent = "";
 }
@@ -572,7 +776,11 @@ el<HTMLFormElement>("vault-form").addEventListener("submit", (event) => {
           : { type: "vault.unlock" as const, password };
     show(await send(request));
     if (kind === "unlock") await refresh();
-    else if (kind === "import") input("password").focus();
+    else {
+      const accounts = await send({ type: "accounts.list" }).catch(() => undefined);
+      if (accounts?.accounts) show(accounts);
+      if (kind === "import") input("password").focus();
+    }
   });
 });
 el("hide-recovery").addEventListener("click", () => {
@@ -582,6 +790,7 @@ el("hide-recovery").addEventListener("click", () => {
   setEntry();
 });
 el("refresh").addEventListener("click", () => void work(refresh));
+button("send-retry").addEventListener("click", () => void work(refresh));
 el("lock").addEventListener(
   "click",
   () =>
@@ -636,13 +845,15 @@ el("confirm").addEventListener(
   () =>
     void work(async () => {
       const id = previewId;
+      const isAgent = webAgentReview;
       if (!id) return;
       el("processing").hidden = false;
       cancelReview();
       el("status").textContent = "Submitting to Diana…";
       if (!paymentId) {
         try {
-          const result = await send({ type: "wallet.confirm", id });
+          const result = await send({ type: isAgent ? "agent.confirm" : "wallet.confirm", id });
+          if (isAgent) show(await send({ type: "agent.status" }));
           navigate("Activity");
           show(result);
         } finally {

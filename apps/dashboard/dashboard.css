@@ -1,13 +1,15 @@
+@import url("/tokens.css");
+
 :root {
   color-scheme: dark;
   font-family: "Segoe UI", system-ui, sans-serif;
-  background: #111714;
-  color: #f0f1ea;
-  --panel: #19211c;
-  --line: #354039;
-  --muted: #bbc5bc;
-  --mint: #bfe990;
-  --rose: #ffc5b6;
+  background: var(--qb-bg);
+  color: var(--qb-paper);
+  --panel: var(--qb-panel);
+  --line: var(--qb-edge);
+  --muted: var(--qb-muted);
+  --mint: var(--qb-mint);
+  --rose: var(--qb-warning);
 }
 
 * {
@@ -63,8 +65,14 @@ a {
 .bar a:hover {
   color: var(--mint);
 }
+.bar nav a,
+.flow a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 :focus-visible {
-  outline: 2px solid var(--mint);
+  outline: 3px solid var(--qb-focus-dark);
   outline-offset: 4px;
 }
 .intro {
@@ -223,7 +231,7 @@ p {
 }
 .lab .tag {
   color: var(--rose);
-  background: #3b2a23;
+  background: var(--qb-warning-bg);
 }
 .cases {
   display: grid;
@@ -232,6 +240,8 @@ p {
 }
 summary {
   cursor: pointer;
+  min-height: 44px;
+  align-content: center;
 }
 .case summary {
   padding: 0.75rem 1rem;

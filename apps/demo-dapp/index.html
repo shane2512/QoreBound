@@ -12,15 +12,18 @@
       <header class="heading">
         <a href="/">← QoreBound</a>
         <small>Diana testnet · Demo</small>
-        <h1>Connect to QoreBound</h1>
-        <p>Request your public Diana testnet address.</p>
+        <h1 id="demo-title">Connect to QoreBound</h1>
+        <p id="demo-intro">Request your public Diana testnet address.</p>
       </header>
-      <section class="card">
+      <section class="card" id="extension-connect">
         <form id="connect">
           <button class="button">Request address</button>
         </form>
         <p id="connection-status" role="status"></p>
       </section>
+      <p id="web-demo-link" hidden>
+        <a class="button" href="/wallet/#agents">Open the web wallet demo</a>
+      </p>
       <section class="card" id="agent" hidden>
         <h2>Propose a QOR payment</h2>
         <form id="proposal">

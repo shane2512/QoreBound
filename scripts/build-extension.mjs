@@ -35,6 +35,10 @@ esbuild.buildSync({
   minify: true,
 });
 for (const file of [
+  "icons/icon-16.png",
+  "icons/icon-32.png",
+  "icons/icon-48.png",
+  "icons/icon-128.png",
   "popup/index.html",
   "popup/wallet.css",
   "popup/vendor/qr.min.js",

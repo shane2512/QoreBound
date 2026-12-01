@@ -32,3 +32,8 @@ ID 2, and block `10984438`.
 
 - On-chain commitment `0xa6c4525b2cc5c9ce2c830f2d714a3fdd0dfae6c92b142910101434c6e18cb24b`
 - Canonical export hash `0x3a81e0fef00235c00cb59d09a8976f96e0979ece9389f194c08daca241ea03e8`
+
+The operator reproduced the read-only check from PowerShell using
+`npm exec --offline -- tsx scripts/phase7-verify.ts` with the EVM hash
+above. It returned `VALID` with the same receipt ID, on-chain commitment
+and canonical export hash.

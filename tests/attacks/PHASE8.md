@@ -46,3 +46,27 @@ post-payment replay returned `NONCE_ALREADY_USED`.
 [Payment block](https://explore.qore.network/block/11014708) ·
 [Scoped payment window](https://explore.qore.network/tx/F90D0EB9F68F21C2BB11581016F9C71E3E061D83CCB8DBBC55FA0AA1E7875316) ·
 [Runbook](../../scripts/README.md#phase-8-negative-authorization-proof)
+
+## QoreBound extension regression
+
+The November 30, 2026 migration check passed extension build and typechecking,
+lint, 105 TypeScript tests, and all 26 Foundry tests.
+
+- The [extension capability tests](../unit/extension-agent.test.ts) rejected
+  a changed recipient, over-limit amount, wrong asset, expired grant and
+  repeated submission. The concurrent submission test accepted exactly one.
+- The [extension worker tests](../unit/extension-sites.test.ts) verified
+  that the dApp cannot invoke signing or relay directly. The trusted wallet
+  requires explicit approval and consumes it once.
+- The [contract suite](../../contracts/test/BoundPolicyKernel.t.sol) passed
+  all eight negative authorization cases in the table above. Its
+  classical-only sequence checked that allowance, balance, counters and
+  nonce were preserved, then executed the authorized payment.
+- The [agent-runtime tests](../../packages/crypto-adapter/test/agent-runtime.test.ts)
+  passed the invoice memo and unauthorized target regressions.
+
+Read-only Diana queries independently returned `VALID` and `EXECUTED` for
+the earlier disposable-wallet regression (receipt #3, block 11014708) and
+the Chrome relay (receipt #4, block 11031971). Phase 7's read-only replay
+check for the Chrome relay returned `NONCE_ALREADY_USED`. See
+[QoreBound deployment evidence](../../deployments/QOREBOUND_WALLET.md).

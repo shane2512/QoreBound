@@ -15,6 +15,7 @@ export function createAgentAccess(
   isConnected: () => Promise<boolean>,
   getOwner: () => Promise<string>,
   now = Date.now,
+  proposalOrigin = demoOrigin,
 ) {
   let pending: Promise<unknown> = Promise.resolve();
   function serialize<T>(operation: () => Promise<T>) {
@@ -48,7 +49,7 @@ export function createAgentAccess(
         const reviewed = decodeManualSend({ kind: "send", recipient, amountUqor }, owner);
         const capability: AgentCapability = {
           id: crypto.randomUUID(),
-          origin: demoOrigin,
+          origin: proposalOrigin,
           owner,
           recipient: reviewed.recipient,
           maxAmountUqor: reviewed.amountUqor,

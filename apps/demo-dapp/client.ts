@@ -6,6 +6,13 @@ const status = document.querySelector<HTMLElement>("#connection-status")!;
 const proposalStatus = document.querySelector<HTMLElement>("#proposal-status")!;
 const origin = "http://127.0.0.1:4173";
 const demoUrl = origin + "/demo-dapp";
+if (location.href !== demoUrl) {
+  document.getElementById("extension-connect")!.hidden = true;
+  document.getElementById("web-demo-link")!.hidden = false;
+  document.getElementById("demo-title")!.textContent = "Try the agent demo";
+  document.getElementById("demo-intro")!.textContent =
+    "Set a test payment limit and review requests in the web wallet.";
+}
 const reconnectKey = "qorebound.resume-address-request";
 let address = "";
 let proposalId: string | undefined;

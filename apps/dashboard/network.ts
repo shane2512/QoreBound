@@ -29,19 +29,22 @@ function page(content: string): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bound | Network status</title>
+  <link rel="stylesheet" href="/tokens.css">
   <style>
-    body { font: 1rem/1.5 system-ui, sans-serif; color: #12231b; background: #f3f6f1; margin: 0; }
+    body { font: 1rem/1.5 system-ui, sans-serif; color: var(--qb-teal); background: var(--qb-paper); margin: 0; }
     main { max-width: 34rem; margin: 12vh auto; padding: 2rem; }
     h1 { line-height: 1.1; font-size: clamp(2.25rem, 6vw, 3.5rem); }
     dl { display: grid; grid-template-columns: 1fr auto; gap: .55rem 1.25rem; padding: 1rem 0; }
     dd { margin: 0; font-family: ui-monospace, monospace; }
-    a { color: #075638; text-underline-offset: .2em; }
+    nav { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+    a { display: inline-flex; align-items: center; min-height: 44px; color: var(--qb-focus-light); text-underline-offset: .2em; }
+    a:focus-visible { outline: 3px solid var(--qb-focus-light); outline-offset: 3px; }
   </style>
 </head>
 <body><main>
   <h1>Bound network status</h1>
   ${content}
-  <a href="/network">Refresh status</a> · <a href="/">Back to dashboard</a>
+  <nav aria-label="Network actions"><a href="/network">Refresh status</a><a href="/">QoreBound home</a></nav>
 </main></body>
 </html>`;
 }

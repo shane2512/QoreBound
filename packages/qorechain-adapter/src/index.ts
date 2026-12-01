@@ -16,7 +16,6 @@ import { SUPPORTED_COSMOS_CHAIN_ID, TESTNET_ENDPOINTS } from "../../config/src/i
 import type { NativeAction } from "../../shared-types/src/vault-messages.js";
 import { decodeManualSend, feeUqor } from "../../transaction-decoder/src/index.js";
 
-const rest = TESTNET_ENDPOINTS.rest;
 const chainId = SUPPORTED_COSMOS_CHAIN_ID;
 
 export async function createOrImport(phrase?: string) {
@@ -28,6 +27,7 @@ export async function createOrImport(phrase?: string) {
 }
 
 async function read<T>(
+  rest: string,
   path: string,
   init?: RequestInit,
   allowMissing = false,
@@ -38,17 +38,18 @@ async function read<T>(
   return (await response.json()) as T;
 }
 
-export async function assertDiana() {
+export async function assertDiana(rest: string = TESTNET_ENDPOINTS.rest) {
   const body = await read<{
     default_node_info?: { network?: string };
     node_info?: { network?: string };
-  }>("/cosmos/base/tendermint/v1beta1/node_info");
+  }>(rest, "/cosmos/base/tendermint/v1beta1/node_info");
   if ((body?.default_node_info ?? body?.node_info)?.network !== chainId)
     throw new Error("The node did not confirm the Diana test network.");
 }
 
-async function balance(address: string) {
+async function balance(address: string, rest: string) {
   const result = await read<{ balances?: { amount: string; denom: string }[] }>(
+    rest,
     "/cosmos/bank/v1beta1/balances/" + address,
   );
   if (!Array.isArray(result?.balances)) throw new Error("Diana did not return a balance.");
@@ -57,7 +58,7 @@ async function balance(address: string) {
   return value;
 }
 
-async function pqState(account: UnifiedAccount) {
+async function pqState(account: UnifiedAccount, rest: string) {
   clearPqcStatusCache();
   const status = await fetchPqcStatus({
     rest,
@@ -74,9 +75,12 @@ async function pqState(account: UnifiedAccount) {
   return "verified" as const;
 }
 
-export async function readWallet(account: UnifiedAccount) {
-  await assertDiana();
-  const [balanceUqor, pq] = await Promise.all([balance(account.cosmos), pqState(account)]);
+export async function readWallet(account: UnifiedAccount, rest: string = TESTNET_ENDPOINTS.rest) {
+  await assertDiana(rest);
+  const [balanceUqor, pq] = await Promise.all([
+    balance(account.cosmos, rest),
+    pqState(account, rest),
+  ]);
   return { balanceUqor, pq };
 }
 
@@ -84,6 +88,7 @@ export async function prepareNativeTransaction(
   account: UnifiedAccount,
   action: NativeAction,
   beforeSign?: () => Promise<void>,
+  rest: string = TESTNET_ENDPOINTS.rest,
 ) {
   const send = action.kind === "send" ? decodeManualSend(action, account.cosmos) : undefined;
   const message =
@@ -102,6 +107,7 @@ export async function prepareNativeTransaction(
     action.kind === "register",
     send?.amountUqor ?? "0",
     beforeSign,
+    rest,
   );
 }
 
@@ -130,8 +136,9 @@ async function prepareNativeMessage(
   register: boolean,
   amountUqor: string,
   beforeSign?: () => Promise<void>,
+  rest: string = TESTNET_ENDPOINTS.rest,
 ) {
-  const live = await readWallet(account);
+  const live = await readWallet(account, rest);
   const allowed = register ? live.pq === "not-enrolled" : live.pq === "verified";
   if (!allowed)
     throw new Error("The wallet's post-quantum registration does not match this action.");
@@ -139,7 +146,7 @@ async function prepareNativeMessage(
     throw new Error("Not enough test QOR for the amount and fee.");
   const result = await read<{
     account?: { base_account?: Record<string, string> } & Record<string, string>;
-  }>("/cosmos/auth/v1beta1/accounts/" + account.cosmos);
+  }>(rest, "/cosmos/auth/v1beta1/accounts/" + account.cosmos);
   const base = result?.account?.base_account ?? result?.account;
   if (
     !base ||
@@ -173,10 +180,16 @@ async function prepareNativeMessage(
   return { hash, bytes: txRawBytes };
 }
 
-export async function broadcast(bytes: Uint8Array, hash: string, assertActive: () => void) {
+export async function broadcast(
+  bytes: Uint8Array,
+  hash: string,
+  assertActive: () => void,
+  rest: string = TESTNET_ENDPOINTS.rest,
+) {
   const tx = btoa(String.fromCharCode(...bytes));
   assertActive();
   const result = await read<{ tx_response?: { txhash?: string; code?: number } }>(
+    rest,
     "/cosmos/tx/v1beta1/txs",
     {
       method: "POST",
@@ -190,9 +203,13 @@ export async function broadcast(bytes: Uint8Array, hash: string, assertActive: (
   return response.code === 0 ? ("pending" as const) : ("rejected" as const);
 }
 
-export async function readReceipt(hash: string, kind: NativeAction["kind"]) {
+export async function readReceipt(
+  hash: string,
+  kind: NativeAction["kind"],
+  rest: string = TESTNET_ENDPOINTS.rest,
+) {
   if (!/^[0-9A-F]{64}$/.test(hash)) throw new Error("Invalid transaction hash.");
-  await assertDiana();
+  await assertDiana(rest);
   const result = await read<{
     tx_response?: {
       code?: number;
@@ -200,7 +217,7 @@ export async function readReceipt(hash: string, kind: NativeAction["kind"]) {
       txhash?: string;
       events?: { type: string; attributes?: { key: string; value: string }[] }[];
     };
-  }>("/cosmos/tx/v1beta1/txs/" + hash, undefined, true);
+  }>(rest, "/cosmos/tx/v1beta1/txs/" + hash, undefined, true);
   if (!result) return { status: "pending" as const };
   const tx = result.tx_response;
   if (

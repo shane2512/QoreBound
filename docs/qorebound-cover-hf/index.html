@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #151917;
+        --ink: #f5f2eb;
+        --mint: #a8cbbd;
+        --ember: #ff854c;
+        --teal: #123e38;
+        --mute: #a7afab;
+        --font-display: "Outfit", sans-serif;
+        --font-body: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1920px; height: 1080px; overflow: hidden; background: var(--ground);
+      }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      .glow { position: absolute; border-radius: 50%; filter: blur(90px); }
+      #glow-ember { left: 1180px; top: -120px; width: 760px; height: 700px; background: var(--ember); opacity: 0.55; }
+      #glow-teal { left: 1260px; top: 420px; width: 900px; height: 800px; background: var(--teal); opacity: 0.9; }
+      #grid {
+        position: absolute; inset: 0;
+        background-image: linear-gradient(rgba(245,242,235,0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(245,242,235,0.035) 1px, transparent 1px);
+        background-size: 64px 64px;
+      }
+      #card-a, #card-b {
+        position: absolute; width: 380px; height: 820px; border-radius: 44px; overflow: hidden;
+        border: 2px solid #3b4341; box-shadow: 0 40px 120px rgba(0,0,0,0.55);
+        background: #252b28;
+      }
+      #card-a img, #card-b img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      #card-a { left: 1190px; top: 150px; transform: rotate(8deg); }
+      #card-b { left: 1420px; top: 300px; transform: rotate(-4deg); opacity: 0.95; }
+      #brand { position: absolute; left: 136px; top: 300px; }
+      #eyebrow {
+        font-family: var(--font-body); font-size: 22px; font-weight: 700; letter-spacing: 0.32em;
+        color: var(--ember); text-transform: uppercase;
+      }
+      #wordmark {
+        font-family: var(--font-display); font-size: 208px; font-weight: 700; letter-spacing: -0.045em;
+        color: var(--ink); line-height: 0.95; margin-top: 26px;
+      }
+      #rule { width: 140px; height: 6px; border-radius: 3px; background: var(--ember); margin-top: 40px; }
+      #tagline { font-family: var(--font-body); font-size: 40px; font-weight: 400; color: var(--mint); margin-top: 36px; }
+      #sub { font-family: var(--font-body); font-size: 26px; color: var(--mute); margin-top: 18px; letter-spacing: 0.01em; }
+      #footer {
+        position: absolute; left: 136px; bottom: 96px; font-family: var(--font-body); font-size: 19px;
+        letter-spacing: 0.28em; color: var(--mute); text-transform: uppercase;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="1" data-width="1920" data-height="1080">
+      <div id="glow-teal" class="glow clip" data-start="0" data-duration="1" data-track-index="0"></div>
+      <div id="glow-ember" class="glow clip" data-start="0" data-duration="1" data-track-index="1"></div>
+      <div id="grid" class="clip" data-start="0" data-duration="1" data-track-index="2"></div>
+
+      <div id="card-b" class="clip" data-start="0" data-duration="1" data-track-index="3"><img src="assets/frame-04.jpg" alt="" /></div>
+      <div id="card-a" class="clip" data-start="0" data-duration="1" data-track-index="4"><img src="assets/frame-02.jpg" alt="" /></div>
+
+      <div id="brand" class="clip" data-start="0" data-duration="1" data-track-index="5">
+        <div id="eyebrow">Browser extension wallet</div>
+        <div id="wordmark">QoreBound</div>
+        <div id="rule"></div>
+        <div id="tagline">Local-custody wallet for QoreChain Diana</div>
+        <div id="sub">Post-quantum keys · reviewed sends · policy-bound payments</div>
+      </div>
+
+      <div id="footer" class="clip" data-start="0" data-duration="1" data-track-index="6">Testnet · ML-DSA-87 · ML-KEM-1024</div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

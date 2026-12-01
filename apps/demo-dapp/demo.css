@@ -1,6 +1,8 @@
+@import url("/tokens.css");
+
 :root {
-  color: #f1f2ec;
-  background: #1b1e1c;
+  color: var(--qb-paper);
+  background: var(--qb-bg);
   font:
     16px/1.5 "Segoe UI",
     Arial,
@@ -24,16 +26,23 @@ main {
   border-radius: 14px;
 }
 .heading {
-  color: #17231f;
+  color: var(--qb-teal);
   background:
-    radial-gradient(ellipse at 99% -25%, #183a32 14%, #f79d63 39%, transparent 69%), #dce2db;
+    radial-gradient(ellipse at 99% -25%, var(--qb-focus-dark), transparent 63%), var(--qb-mist);
 }
 .heading a,
 .heading small {
   color: inherit;
 }
+.heading a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 .heading small {
   float: right;
+  padding: 4px 10px;
+  background: var(--qb-paper);
 }
 h1,
 h2 {
@@ -50,8 +59,8 @@ p {
 }
 .card {
   margin-top: 10px;
-  border: 1px solid #515d53;
-  background: #252c28;
+  border: 1px solid var(--qb-edge);
+  background: var(--qb-panel);
 }
 label {
   display: block;
@@ -65,18 +74,23 @@ input {
 input {
   width: 100%;
   color: inherit;
-  background: #181e1a;
+  background: var(--qb-bg);
   border: 1px solid #768479;
   border-radius: 5px;
   padding: 0.6rem 0.75rem;
 }
-button {
+.button {
   border: 0;
   border-radius: 6px;
   padding: 0.55rem 1rem;
-  color: #18231d;
-  background: #e1e9df;
+  color: var(--qb-teal);
+  background: var(--qb-paper);
   cursor: pointer;
+}
+a.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 button:disabled {
   opacity: 0.55;
@@ -86,12 +100,12 @@ input + button {
   margin-top: 1rem;
 }
 a {
-  color: #bde8c9;
+  color: var(--qb-mint);
 }
 p[role="status"] {
   overflow-wrap: anywhere;
 }
 :focus-visible {
-  outline: 3px solid #ffae75;
+  outline: 3px solid var(--qb-focus-dark);
   outline-offset: 3px;
 }

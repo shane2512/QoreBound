@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <radialGradient id="ember" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff854c"/>
+      <stop offset="0.55" stop-color="#ff854c" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#ff854c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="teal" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#123e38"/>
+      <stop offset="0.7" stop-color="#123e38" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#123e38" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#252b28"/>
+      <stop offset="1" stop-color="#151917"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+  </defs>
+
+  <!-- background -->
+  <rect width="1600" height="900" fill="#151917"/>
+  <ellipse cx="1180" cy="330" rx="420" ry="360" fill="url(#teal)"/>
+  <ellipse cx="1100" cy="220" rx="260" ry="220" fill="url(#ember)" filter="url(#soft)" opacity="0.9"/>
+
+  <!-- wallet card -->
+  <g transform="translate(1000 170) rotate(6 200 280)">
+    <rect x="0" y="0" width="400" height="560" rx="36" fill="url(#card)" stroke="#3b4341" stroke-width="2"/>
+    <rect x="28" y="28" width="344" height="260" rx="24" fill="#ff854c" opacity="0.92"/>
+    <ellipse cx="300" cy="90" rx="150" ry="120" fill="#123e38" filter="url(#soft)" opacity="0.9"/>
+    <text x="36" y="350" font-family="Segoe UI, system-ui, sans-serif" font-size="58" font-weight="600" fill="#f5f2eb">$122.10</text>
+    <text x="36" y="385" font-family="Segoe UI, system-ui, sans-serif" font-size="20" fill="#a8cbbd">+5.20%</text>
+    <rect x="28" y="420" width="108" height="72" rx="16" fill="#f5f2eb"/>
+    <rect x="146" y="420" width="108" height="72" rx="16" fill="#f5f2eb"/>
+    <rect x="264" y="420" width="108" height="72" rx="16" fill="#f5f2eb"/>
+    <text x="82" y="463" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="18" fill="#1e1e1e">Send</text>
+    <text x="200" y="463" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="18" fill="#1e1e1e">Swap</text>
+    <text x="318" y="463" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="18" fill="#1e1e1e">Buy/Sell</text>
+  </g>
+
+  <!-- wordmark -->
+  <g font-family="Bahnschrift, Segoe UI, sans-serif">
+    <text x="120" y="380" font-size="150" font-weight="700" fill="#f5f2eb" letter-spacing="-4">QoreBound</text>
+    <rect x="124" y="420" width="120" height="6" rx="3" fill="#ff854c"/>
+    <text x="124" y="490" font-size="34" fill="#a8cbbd">Local-custody wallet for QoreChain Diana</text>
+    <text x="124" y="540" font-size="26" fill="#a7afab">Post-quantum keys · reviewed sends · policy-bound payments</text>
+  </g>
+
+  <!-- footer -->
+  <text x="124" y="800" font-family="Segoe UI, system-ui, sans-serif" font-size="20" fill="#a7afab" letter-spacing="3">BROWSER EXTENSION · TESTNET · ML-DSA-87 · ML-KEM-1024</text>
+</svg>

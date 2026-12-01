@@ -84,7 +84,7 @@ Next phase: Phase 1 - Wallet foundation.
 
 ```text
 Phase: Phase 1 - Wallet foundation
-Status: BLOCKED
+Status: COMPLETE
 Evidence: Manifest V3 build passed. The manifest grants only storage and
 all entrypoints exist in the artifact. Real Web Crypto tests cover storage,
 wrong credentials, tampering, lock, expiry, restart and concurrent setup.
@@ -92,9 +92,171 @@ The typed popup boundary tests reject unexpected senders and messages.
 Typechecking, lint, 74 TypeScript tests and 26 Foundry tests passed.
 The operator loaded the unpacked extension and confirmed that the popup
 reported an empty vault on first launch.
-Open blockers: QB-3, a fresh install and verification of the migration
-revision. The operator's fresh clone passed 63 TypeScript tests and 26
-Foundry tests on the earlier revision. That revision did not contain the
-extension, vault, or updated verification pipeline.
+- The operator confirmed the post-commit clean-checkout verification.
+  Revision 9456337 contains both the extension and the vault.
+Open blockers: None for Phase 1.
 Next phase: Phase 2 - Independent wallet connection.
+```
+
+```text
+Phase: Phase 2 - Independent wallet connection
+Status: COMPLETE
+Evidence: The popup supports create/import, one-time recovery display,
+unlock/lock, receive address, balance, PQ key matching, and explicit reviews
+for registration and native QOR sends. The packaged worker initialized
+without Node globals in a worker fixture. All 78 TypeScript tests and 26
+Foundry tests passed. The adapter's tests cover wrong network, recovery
+import, official SDK hybrid signing with fixture chain reads, and missing
+hybrid receipt evidence. No test sent a live transaction.
+The adapter reached Diana and independently re-read the historical Phase 2
+hybrid receipt at block 10981624. That receipt was created by the earlier CLI.
+- The operator confirmed a new browser transfer from the funded extension
+  wallet. Diana reported code 0 and verified hybrid authorization for
+  71163ACD691EFE88115ABE8A81EA9865480401AF82E43E581F9589F90D91FF5F
+  at block 11020215. See deployments/QOREBOUND_WALLET.md.
+Open blockers: None for Phase 2.
+Next phase: Phase 3 - Policy kernel.
+```
+
+```text
+Phase: Phase 3 - Policy kernel
+Status: COMPLETE
+Evidence: Reused the deployed BoundPolicyKernel and ReceiptRegistry for
+allowance-backed ERC-20 payments. All 26 Foundry tests passed, covering owner,
+agent, recipient, asset, target, amount, expiry, nonce, budget and receipt.
+The prior Diana policy creation and read-only rejection results are recorded
+in deployments/PHASE3.md. The independent verifier rechecked the original
+Diana payment and returned VALID / EXECUTED for receipt 1, block 10982251.
+Open blockers: None for the ERC-20 kernel gate. QB-2 remains open for native
+on-chain agent spending rules. The extension's manual QOR send is outside the
+ERC-20 kernel's scope.
+Next phase: Phase 4 - Post-quantum cryptography adapter.
+```
+
+```text
+Phase: Phase 4 - Post-quantum cryptography adapter
+Status: COMPLETE
+Evidence: Rechecked 20 tests for the official SDK's ML-DSA-87 intent and
+native hybrid signing paths and the official QoreSeal ML-KEM-1024 plus
+X25519 recipient envelope. Tests reject changed chain, policy, request
+commitment, recipient, nonce and expiry, and a valid classical-only
+signature. The extension independently proved its native hybrid send in
+Phase 2. Parameters and path boundaries are in packages/crypto-adapter/README.md.
+Open blockers: None for Phase 4.
+Next phase: Phase 5 - Confidential request flow.
+```
+
+```text
+Phase: Phase 5 - Confidential request flow
+Status: COMPLETE
+Evidence: Extracted request sealing, opening and ciphertext validation into
+packages/crypto-adapter. The existing dashboard retains HTTP transport and
+the agent runtime depends directly on the adapter. All 10 focused tests
+passed. The confidential-flow test inspects the upload for ciphertext and
+commitment only, reproduces the commitment and rejects tampering even if
+the modified ciphertext is rehashed. The original encrypted Diana payment
+remains recorded in deployments/PHASE6.md.
+Open blockers: None for the shared confidential request flow. No extension
+dApp request surface has been enabled.
+Next phase: Phase 6 - Bounded agent runtime.
+```
+
+```text
+Phase: Phase 6 - Bounded agent runtime
+Status: COMPLETE
+Evidence: The native decoder runs before preview and before SDK signing.
+It validates one Diana bank send, checksum-valid recipient and wallet sender,
+positive QOR base units, and the exact fee. Unsupported methods, extra fields,
+assets and messages are rejected. The existing ERC-20 agent now calls the
+shared policy engine before constructing its intent. Its eight regression
+tests passed, including memo injection and unauthorized target fields.
+The operator confirmed the preview fields and invalid-recipient rejection in
+the browser. After the first site connection failed in Chrome, the demo bridge
+was moved to an isolated content script. The worker uses browser-supplied
+extension identity, origin and frame metadata. The popup loads vault status
+independently of site status. The operator confirmed the extension-owned
+approval window works in Chrome. The page polls for the approval result.
+An address request from an already approved site now opens the same window
+if the vault is locked. The demo receives the address after unlock.
+The demo retries once after Chrome reports an invalidated extension context.
+The developer server reads the demo assets on each refresh.
+The extension now accepts a single unsigned QOR proposal per capability,
+bound to an approved origin, an unlocked account, a recipient, the exact
+native send method and asset, an amount ceiling and a 10-minute expiry.
+The operator confirmed that Chrome rejects an out-of-scope proposal and
+accepts a matching proposal. A matching request now opens an extension
+payment window, including when locked. Unlocking reveals the review. A
+separate approval consumes the capability and uses the native hybrid
+signer. Declining, revoking or disconnecting clears the request.
+The automated worker test covers locked submission, the approval window,
+explicit unlock and review, sender isolation, and a single signing call
+through a mocked Diana adapter. The verification suite covers the build,
+typechecking, lint, 105 TypeScript tests and 26 Foundry tests.
+The operator supplied the payment-window transaction. Diana confirmed the
+0.1 QOR transfer in block 11030810 with result code 0 and verified hybrid
+authorization. See deployments/QOREBOUND_WALLET.md.
+The extension can preflight a signed BOUNDTEST proposal against the deployed
+kernel, review its on-chain budget, and request explicit approval to relay
+through a one-transaction hybrid-authorized EVM window. The setup command
+creates a disposable test-token policy and signed proposal without submitting
+the payment. Kernel receipt checks use the independent verifier.
+The extension preflight rejected the historical signed proposal on Diana
+with `POLICY_EXPIRED` in a read-only simulation.
+The operator relayed the BOUNDTEST proposal in Chrome. Independent Diana
+verification returned VALID and EXECUTED for receipt 4 in block 11031971.
+The policy reports one execution and 1 BOUNDTEST spent. See
+deployments/QOREBOUND_WALLET.md.
+Open blockers: None for the user-approved native wallet and ERC-20 kernel
+relay scope. QB-2 remains open for unattended or high-value native payments,
+which are outside that scope.
+Next phase: Phase 7 - Receipts and independent verifier.
+```
+
+```text
+Phase: Phase 7 - Receipts and independent verifier
+Status: COMPLETE
+Evidence: An independent process verified the Chrome BOUNDTEST payment
+against Diana and its stored registry anchor. Receipt 4 returned VALID.
+Changing the nonce in a copy returned INVALID. A read-only replay
+simulation at block 11031971 returned NONCE_ALREADY_USED.
+All three verifier unit tests passed, including a verified rejection
+fixture with the kernel reason and an INCOMPLETE_EVIDENCE case.
+Open blockers: None for the ERC-20 kernel verifier. QB-2 remains open
+for unattended native payments.
+Next phase: Phase 8 - Attack laboratory.
+```
+
+```text
+Phase: Phase 8 - Attack laboratory
+Status: COMPLETE
+Evidence: The build, lint, 105 TypeScript tests and 26 Foundry tests passed.
+The extension rejected changed recipients, excess amounts, wrong assets,
+expired grants and repeat submissions. The contract preserved payment
+state after rejecting classical-only authorization, then accepted the
+authorized payment. Independent read-only checks on Diana verified the
+disposable regression receipt 3 and Chrome relay receipt 4 as EXECUTED.
+The attack report is in tests/attacks/PHASE8.md.
+Open blockers: None for the verified wallet and ERC-20 relay scope.
+QB-2 remains open for unattended native payments.
+Next phase: Phase 9 - Evidence and reproducibility.
+```
+
+```text
+Phase: Phase 9 - Evidence and reproducibility
+Status: COMPLETE
+Evidence: The claim-to-test map, deployment record, and threat model now
+cover the wallet and Chrome relay. The live verification command checks
+receipts 3 and 4. Four network integration tests passed, and independent
+Diana read-only checks returned VALID for both receipts.
+On December 1, the current workspace passed the extension build, lint,
+typechecking and 105 TypeScript tests. A source-only contract copy compiled
+offline with Solc 0.8.28 and passed all 26 Foundry tests.
+The operator reproduced all of these checks in the current workspace
+with pnpm verify --live, including four live integration tests and both
+receipt verifications. The frozen install reported Already up to date.
+The Windows fresh-source helper was verified in preparation mode. The
+network-disabled installation stopped at missing pnpm registry metadata.
+The operator ran scripts/verify-fresh.ps1 on December 1. The frozen install added 227 packages in a fresh directory. All 105 TypeScript tests, 26 contract tests and four live Diana checks passed. Receipts 3 and 4 returned VALID for the pre-redesign snapshot.
+Open blockers: None for Phase 9.
+Next phase: Phase 10 - Judge experience.
 ```
