@@ -1,5 +1,7 @@
 # QoreBound
 
+[![Built on QoreChain](https://build.qorechain.io/badge/qorebound.svg)](https://build.qorechain.io/p/qorebound)
+
 QoreBound is migrating to an independent QoreChain Diana extension wallet.
 The current extension build implements the local vault foundation. Wallet
 onboarding and signing follow in Phase 2. [Migration status](MIGRATION_STATUS.md)
