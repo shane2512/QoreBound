@@ -23,3 +23,10 @@ broadcast/
 # Logs and scratch
 *.log
 .DS_Store
+
+.vercel
+.env*
+
+# Local film sources and reference captures (large, contain keys)
+/video/
+/wallet-inspiration-frames/
