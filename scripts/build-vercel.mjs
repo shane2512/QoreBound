@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, renameSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
@@ -6,6 +6,7 @@ import process from "node:process";
 
 const require = createRequire(import.meta.url);
 const esbuild = require(require.resolve("esbuild", { paths: [".", require.resolve("tsx")] }));
+const projectOutput = process.argv.includes("--project-output");
 mkdirSync("dist", { recursive: true });
 const staging = mkdtempSync(resolve("dist", "vercel-"));
 const output = join(staging, ".vercel", "output");
@@ -70,4 +71,26 @@ json(join(output, "config.json"), {
   version: 3,
   routes: [{ src: "^/(.*)$", dest: "/app?__qorebound_path=/$1" }],
 });
-process.stdout.write(staging + "\n");
+
+if (projectOutput) {
+  // The Git build looks for this directory under the project root.
+  const destination = resolve(".vercel", "output");
+  const previous = join(staging, "previous-output");
+  mkdirSync(dirname(destination), { recursive: true });
+  let hadPrevious = true;
+  try {
+    renameSync(destination, previous);
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    hadPrevious = false;
+  }
+  try {
+    renameSync(output, destination);
+  } catch (error) {
+    if (hadPrevious) renameSync(previous, destination);
+    throw error;
+  }
+  process.stdout.write(destination + "\n");
+} else {
+  process.stdout.write(staging + "\n");
+}
