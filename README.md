@@ -13,7 +13,7 @@ The agent can only ask. Your wallet checks the rule before anything is signed.
 ![Network: Diana testnet](https://img.shields.io/badge/network-Diana%20testnet-17302d)
 ![Status: testnet only](https://img.shields.io/badge/status-testnet%20only-a8cbbd)
 
-[Live demo](https://qorebound.shinc.tech) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Evidence](#evidence-on-diana-testnet) · [Security](#security-model-and-limits)
+[Live demo](https://qorebound.shinc.tech) · [Download extension](https://github.com/shane2512/QoreBound/releases/tag/extension-v0.1.11) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Evidence](#evidence-on-diana-testnet) · [Security](#security-model-and-limits)
 
 </div>
 
@@ -133,6 +133,24 @@ The repository has 100+ TypeScript tests and 26 Foundry tests. See [EVIDENCE.md]
 
 ## Quick start
 
+### Install the browser extension
+
+1. Download `QoreBound-0.1.11.zip` from the [QoreBound extension release](https://github.com/shane2512/QoreBound/releases/tag/extension-v0.1.11) and extract it to a folder you can keep.
+2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge. Turn on **Developer mode** and click **Load unpacked**.
+3. Select the extracted folder containing `manifest.json`. In the browser’s Extensions menu, pin **QoreBound** and click its toolbar icon to open the wallet.
+
+To update an existing unpacked installation, back up your recovery phrase privately, extract the new build into the same folder, then click **Reload** on the extension card. Keep the existing installation to retain its local vault.
+
+### Use the extension wallet
+
+1. Choose **Create wallet** or **Import wallet** using a disposable Diana testnet recovery phrase. Save any new recovery phrase privately and unlock with your wallet password.
+2. Open **Receive**, copy your public address, and request test QOR from the [Diana faucet](https://dashboard.qorechain.io/faucet). Return to the popup and select **Refresh wallet**.
+3. If prompted, select **Review key registration** and approve the one-time ML-DSA key registration. Check confirmation, then refresh to verify the key before sending.
+4. Open **Send**, enter another Diana testnet account’s address and a small amount of test QOR, then select **Review payment**. Verify the recipient, amount, fee, and network before signing.
+5. Select **Check confirmation** to see when Diana confirms the transfer. For account management and local agent proposals, see the [extension guide](apps/extension/README.md).
+
+### Develop locally
+
 **Prerequisites:** Node.js 20.16 or newer (tested on 26), pnpm 11.25.0, and Foundry 1.5.1 for the contract tests.
 
 ```sh
@@ -148,7 +166,7 @@ pnpm verify          # typecheck, lint, TypeScript and Foundry tests
 npm run dev          # then open http://127.0.0.1:4173/wallet/
 ```
 
-**Browser extension**
+**Build the browser extension from source**
 
 ```sh
 npm run extension:build
@@ -156,7 +174,7 @@ npm run extension:build
 
 Open `chrome://extensions` (or `edge://extensions`), enable Developer mode, choose **Load unpacked** and select `dist/extension`.
 
-**Try the agent flow:** create a wallet, get test QOR from the [Diana faucet](https://dashboard.qorechain.io/faucet), register your key under **Protection**, then open **Agents**. Set a recipient and a 1 QOR limit, ask for 2 QOR (blocked), then ask for 0.1 QOR (review and sign). The step-by-step script is in [docs/qorebound-live-demo-guide.md](docs/qorebound-live-demo-guide.md). Extension details are in [apps/extension/README.md](apps/extension/README.md).
+**Try the web wallet’s agent flow:** create a wallet, get test QOR from the [Diana faucet](https://dashboard.qorechain.io/faucet), register your key under **Protection**, then open **Agents**. Set a recipient and a 1 QOR limit, ask for 2 QOR (blocked), then ask for 0.1 QOR (review and sign). The step-by-step script is in [the live demo guide](docs/qorebound-live-demo-guide.md).
 
 Run `pnpm verify --live` to add read-only Diana checks and independently verify the recorded receipts. It needs no wallet credentials.
 
