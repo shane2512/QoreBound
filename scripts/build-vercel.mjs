@@ -18,6 +18,8 @@ for (const file of [
   "apps/dashboard/landing.html",
   "apps/dashboard/landing.css",
   "apps/dashboard/landing.js",
+  "apps/dashboard/docs.html",
+  "apps/dashboard/docs.css",
   "apps/dashboard/vendor/gsap.min.js",
   "apps/dashboard/consumer.ts",
   "apps/dashboard/consumer.css",

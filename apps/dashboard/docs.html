@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Install QoreBound, use the Diana testnet wallet, test agent payments, and verify receipts."
+    />
+    <title>Documentation | QoreBound</title>
+    <link rel="stylesheet" href="/landing.css" />
+    <link rel="stylesheet" href="/docs.css" />
+  </head>
+  <body class="docs-page">
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="ticker">Diana testnet wallet</div>
+    <header class="docs-header">
+      <a class="logo" href="/" aria-label="QoreBound home">Q</a>
+      <a class="docs-home" href="/">QoreBound</a>
+      <a class="pill dark" href="/wallet/">Open Web Wallet</a>
+    </header>
+
+    <main id="main" class="docs-shell">
+      <div class="docs-hero">
+        <div>
+          <h1>QoreBound docs</h1>
+          <p>
+            Set up your wallet, make a Diana testnet payment, and see how QoreBound checks an
+            agent’s request before you sign.
+          </p>
+        </div>
+        <div class="docs-start">
+          <a class="pill" href="#web-wallet">Start with the web wallet</a>
+          <a class="pill" href="#browser-extension">Install the extension</a>
+        </div>
+      </div>
+
+      <div class="docs-grid">
+        <nav class="docs-index" aria-label="On this page">
+          <p>On this page</p>
+          <ul>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#web-wallet">Web wallet</a></li>
+            <li><a href="#browser-extension">Browser extension</a></li>
+            <li><a href="#wallet-operations">Wallet operations</a></li>
+            <li><a href="#agent-payments">Agent payments</a></li>
+            <li><a href="#architecture">Architecture and security</a></li>
+            <li><a href="#verification">Network and verification</a></li>
+            <li><a href="#development">Local development</a></li>
+            <li><a href="#troubleshooting">Troubleshooting</a></li>
+          </ul>
+        </nav>
+
+        <div class="docs-content">
+          <section id="overview" aria-labelledby="overview-title">
+            <h2 id="overview-title"><a href="#overview">Overview</a></h2>
+            <p>
+              QoreBound is an independent wallet for QoreChain’s Diana testnet. You can send native
+              QOR in the web wallet or the Chrome and Edge extension. An agent can request a payment
+              to a recipient you approve, up to the amount you set. Eligible requests still require
+              your approval before the wallet signs.
+            </p>
+            <p class="docs-note">
+              <strong>Testnet only.</strong> Use a disposable recovery phrase and test QOR. Keep
+              your recovery phrase and wallet password private.
+            </p>
+          </section>
+
+          <section id="web-wallet" aria-labelledby="web-wallet-title">
+            <h2 id="web-wallet-title"><a href="#web-wallet">Web wallet</a></h2>
+            <ol>
+              <li>
+                Open the <a href="/wallet/">web wallet</a>. Choose
+                <strong>Create new wallet</strong> or <strong>Import wallet</strong> with a
+                disposable Diana recovery phrase.
+              </li>
+              <li>
+                Set a wallet password of at least 12 characters. If you created a wallet, save the
+                recovery phrase privately and select <strong>I saved it</strong>.
+              </li>
+              <li>
+                Unlock your wallet. Follow <a href="#wallet-operations">Wallet operations</a> to
+                fund it, register its signing key, and send test QOR.
+              </li>
+            </ol>
+            <p>
+              The web wallet stores its vault in your browser for that site origin. Use the same
+              browser profile and URL when returning to the wallet.
+            </p>
+          </section>
+
+          <section id="browser-extension" aria-labelledby="browser-extension-title">
+            <h2 id="browser-extension-title"><a href="#browser-extension">Browser extension</a></h2>
+            <ol>
+              <li>
+                Download <code>QoreBound-0.1.11.zip</code> from the
+                <a href="https://github.com/shane2512/QoreBound/releases/tag/extension-v0.1.11"
+                  >GitHub release</a
+                >
+                and extract it to a folder you can keep. You can also
+                <a href="#development">build it from source</a>.
+              </li>
+              <li>
+                Open <code>chrome://extensions</code> or <code>edge://extensions</code>. Turn on
+                <strong>Developer mode</strong>, click <strong>Load unpacked</strong>, and select
+                the folder containing <code>manifest.json</code>.
+              </li>
+              <li>
+                Pin <strong>QoreBound</strong> from the browser’s Extensions menu. Click its toolbar
+                icon and choose <strong>Create wallet</strong> or <strong>Import wallet</strong>.
+                Save a new recovery phrase privately, then unlock the wallet.
+              </li>
+            </ol>
+            <p>
+              The extension stores its own vault. To update an unpacked install, back up your
+              recovery phrase, extract the new build into the same folder, and choose
+              <strong>Reload</strong> on the existing extension card.
+            </p>
+          </section>
+
+          <section id="wallet-operations" aria-labelledby="wallet-operations-title">
+            <h2 id="wallet-operations-title"><a href="#wallet-operations">Wallet operations</a></h2>
+            <h3>Receive and fund your account</h3>
+            <p>
+              Open <strong>Receive</strong> and copy your public Diana address. Request test QOR
+              from the <a href="https://dashboard.qorechain.io/faucet">Diana faucet</a>, then select
+              <strong>Refresh wallet</strong>. Leave enough QOR to cover the payment and the fees
+              shown in each review.
+            </p>
+            <h3>Register your signing key</h3>
+            <p>
+              Open <strong>Protection</strong> in the web wallet or find
+              <strong>Review key registration</strong> in the extension. Review and approve the
+              one-time ML-DSA registration if prompted. Check confirmation, then refresh until the
+              wallet verifies the registered key.
+            </p>
+            <h3>Send and confirm a payment</h3>
+            <p>
+              Open <strong>Send</strong>, enter another Diana account’s public address and a small
+              amount, then open the payment review. Check the recipient, amount, fee, and network
+              before signing. Select <strong>Check confirmation</strong> and use the explorer link
+              to inspect the transaction.
+            </p>
+            <h3>Manage or restore accounts</h3>
+            <p>
+              Use <strong>Manage accounts</strong> to add, import, rename, or switch accounts. Each
+              account has its own wallet password. Restore with your saved recovery phrase to
+              recover the keys used for hybrid signing.
+            </p>
+          </section>
+
+          <section id="agent-payments" aria-labelledby="agent-payments-title">
+            <h2 id="agent-payments-title"><a href="#agent-payments">Agent payments</a></h2>
+            <p>
+              A proposal capability permits one native QOR payment request. It specifies a recipient
+              and maximum amount, expires after ten minutes, and is consumed when you approve
+              signing. The extension also binds the capability to the approved site origin.
+            </p>
+            <h3>Try the web wallet demo</h3>
+            <ol>
+              <li>
+                Unlock a funded wallet with a verified ML-DSA key. Go to <strong>Agents</strong>,
+                open <strong>Agent proposal</strong>, then create a capability for a second account
+                with a <strong>1 QOR</strong> maximum.
+              </li>
+              <li>
+                Enter <strong>2 QOR</strong> and select <strong>Test proposal</strong>. The wallet
+                blocks it before signing.
+              </li>
+              <li>
+                Enter <strong>0.1 QOR</strong>, test it, and choose
+                <strong>Open payment review</strong>. Review the details, select
+                <strong>Continue to signing</strong>, then <strong>Sign and submit</strong>. Check
+                confirmation in <strong>Activity</strong>.
+              </li>
+            </ol>
+            <h3>Connect a local dApp to the extension</h3>
+            <p>
+              With the <a href="#development">local server</a> running, open
+              <code>http://127.0.0.1:4173/demo-dapp</code>. Select
+              <strong>Request address</strong> and approve the site in the extension. Create a
+              capability from <strong>Agent proposal</strong> for a second Diana account with a 1
+              QOR limit, then copy its ID to the dApp. Use the approved address and submit 1,000,001
+              base units to see it blocked. Submit 100,000 base units (0.1 QOR) to open the review.
+              Choose <strong>Approve and sign</strong> or <strong>Decline</strong>. You can
+              disconnect the site from <strong>Connected sites</strong>.
+            </p>
+            <h3>Relay an on-chain test-token proposal</h3>
+            <p>
+              The extension can relay a BOUNDTEST proposal when the owner has already configured a
+              kernel policy and token allowance. Open <strong>On-chain test-token proposal</strong>,
+              paste the signed proposal, and choose <strong>Review on Diana</strong>. Check the
+              owner, recipient, amount, and fee caps before selecting
+              <strong>Approve and relay</strong>, then choose <strong>Check kernel receipt</strong>.
+            </p>
+            <p>
+              <a href="/wallet-guide">Extension guide and on-chain relay walkthrough</a> ·
+              <a
+                href="https://github.com/shane2512/QoreBound/blob/main/docs/qorebound-live-demo-guide.md"
+                >Live demo script</a
+              >
+            </p>
+          </section>
+
+          <section id="architecture" aria-labelledby="architecture-title">
+            <h2 id="architecture-title"><a href="#architecture">Architecture and security</a></h2>
+            <dl class="docs-facts">
+              <div>
+                <dt>Native QOR</dt>
+                <dd>
+                  The wallet decodes the proposed send, checks its scope, and asks you to approve.
+                  The local signer uses ECDSA and ML-DSA-87 together through the QoreChain SDK.
+                </dd>
+              </div>
+              <div>
+                <dt>Local vault</dt>
+                <dd>
+                  AES-256-GCM protects stored keys using a password-derived PBKDF2-SHA-256 key. The
+                  unlock window lasts up to two minutes. Use a trusted browser and device.
+                </dd>
+              </div>
+              <div>
+                <dt>ERC-20 policy kernel</dt>
+                <dd>
+                  A separate Diana testnet flow checks the agent’s intent and the owner’s policy and
+                  token allowance on-chain. The kernel records outcomes in a receipt registry.
+                </dd>
+              </div>
+              <div>
+                <dt>Encrypted requests</dt>
+                <dd>
+                  The invoice flow uses QoreSeal with ML-KEM and X25519. The request stores an
+                  encrypted envelope and a commitment.
+                </dd>
+              </div>
+            </dl>
+            <p>
+              Native agent payment limits are enforced by the wallet. The project has no independent
+              security audit. Send vulnerability reports privately through the repository host when
+              available and omit recovery material.
+            </p>
+            <p>
+              <a href="/security">Security policy</a> ·
+              <a href="https://github.com/shane2512/QoreBound/blob/main/THREAT_MODEL.md"
+                >Threat model</a
+              >
+              ·
+              <a href="https://github.com/shane2512/QoreBound/blob/main/ARCHITECTURE.md"
+                >Architecture reference</a
+              >
+            </p>
+          </section>
+
+          <section id="verification" aria-labelledby="verification-title">
+            <h2 id="verification-title"><a href="#verification">Network and verification</a></h2>
+            <p>
+              Diana’s Cosmos chain ID is <code>qorechain-diana</code> and its EVM chain ID is
+              <code>9800</code>. Open <a href="/network">network status</a> to check live
+              connectivity.
+            </p>
+            <p>
+              For a native payment, use <strong>Check confirmation</strong> in the wallet to check
+              the transaction and hybrid signature status. For the ERC-20 proof, the verifier checks
+              the public transaction, block, and receipt registry. A confirmed EVM transaction can
+              record either an accepted or a rejected intent.
+            </p>
+            <ul>
+              <li>
+                <a href="/judge">Recorded testnet evidence</a> and
+                <a href="/verify">read-only receipt verification</a>
+              </li>
+              <li>
+                <a href="https://github.com/shane2512/QoreBound/blob/main/DEPLOYMENTS.md"
+                  >Deployment addresses</a
+                >
+                and
+                <a href="https://github.com/shane2512/QoreBound/blob/main/EVIDENCE.md"
+                  >transaction references</a
+                >
+              </li>
+            </ul>
+          </section>
+
+          <section id="development" aria-labelledby="development-title">
+            <h2 id="development-title"><a href="#development">Local development</a></h2>
+            <p>
+              Use Node.js 20.16 or later with a compatible pnpm 11.25.0 installation. The repository
+              CI uses Node.js 26. Install Foundry 1.5.1 for the contract tests.
+            </p>
+            <pre><code>git clone --recurse-submodules https://github.com/shane2512/QoreBound.git
+cd QoreBound
+pnpm install --frozen-lockfile
+npm run dev</code></pre>
+            <p>
+              The landing page runs at <code>http://127.0.0.1:4173</code>. Append
+              <code>/wallet/</code> for the wallet. To build the extension from source, run
+              <code>npm run extension:build</code> and load <code>dist/extension</code> using the
+              browser’s unpacked install flow.
+            </p>
+            <p>
+              Run <code>pnpm verify</code> for local checks, or <code>pnpm verify --live</code> to
+              include read-only Diana checks.
+              <a href="https://github.com/shane2512/QoreBound">Source repository</a> ·
+              <a href="https://github.com/shane2512/QoreBound/blob/main/docs/SDK_AVAILABILITY.md"
+                >SDK and protocol reference</a
+              >
+            </p>
+          </section>
+
+          <section id="troubleshooting" aria-labelledby="troubleshooting-title">
+            <h2 id="troubleshooting-title"><a href="#troubleshooting">Troubleshooting</a></h2>
+            <dl class="docs-facts">
+              <div>
+                <dt>The browser cannot load the extension</dt>
+                <dd>
+                  Extract the ZIP first. Select the folder where <code>manifest.json</code> is
+                  visible at the top level.
+                </dd>
+              </div>
+              <div>
+                <dt>The balance or signing key has not updated</dt>
+                <dd>
+                  Confirm the active account and check <a href="/network">Diana network status</a>.
+                  Check the faucet or key-registration transaction, then refresh the wallet.
+                </dd>
+              </div>
+              <div>
+                <dt>The agent proposal is blocked</dt>
+                <dd>
+                  Check the recipient, amount, expiry, and whether the capability was used. If
+                  necessary, revoke it and create a fresh one.
+                </dd>
+              </div>
+              <div>
+                <dt>The transaction is still pending</dt>
+                <dd>
+                  Keep the transaction hash and check confirmation or the explorer before sending
+                  again.
+                </dd>
+              </div>
+              <div>
+                <dt>The web wallet looks empty</dt>
+                <dd>
+                  Return to the original URL and browser profile, and check
+                  <strong>Manage accounts</strong>. If you need to restore the account, use your
+                  private recovery phrase in the wallet’s import flow.
+                </dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+      </div>
+      <div class="docs-end">
+        <a href="/">QoreBound home</a>
+        <a href="https://github.com/shane2512/QoreBound">GitHub</a>
+      </div>
+    </main>
+  </body>
+</html>
